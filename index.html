@@ -6,27 +6,81 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'">
 <title>浮日 Daydrift</title>
 <style>
-:root{color-scheme:light;--paper:#F2EFE8;--ink:#204A3B;--muted:#50685e;--green:#dce8dc;--blue:#dce9ec;--line:#204a3b26}
+:root{
+  color-scheme:light;
+  --paper:#F2EFE8;
+  --ink:#204A3B;
+  --muted:#50685e;
+  --green:#E8F1D9;
+  --fern:#347D63;
+  --sky-ink:#203E70;
+  --line:#204a3b26;
+}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 system-ui,sans-serif}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:1px solid var(--line);background:#fbf9f3;border-radius:999px;min-height:44px;padding:8px 15px}
 button:hover{background:var(--green)}
-button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #407a76;outline-offset:3px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--sky-ink);outline-offset:3px}
 button:disabled{opacity:.5;cursor:default}
-.primary{background:var(--ink);color:#fff;border-color:transparent}.primary:hover{background:#316452}
+.primary{background:var(--ink);color:#fff;border-color:transparent}.primary:hover{background:var(--fern)}
 [hidden]{display:none!important}
 .shell{width:min(100%,690px);margin:auto;padding:20px clamp(15px,5vw,32px) 26px}
 header,.row,.month-nav,.actions,.section-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .brand{font-size:23px;font-weight:750;letter-spacing:.12em}.brand small{font:500 11px/1 system-ui;letter-spacing:.13em;margin-left:7px}
 .local,.muted,footer,.meta{color:var(--muted);font-size:13px}
-.cover{position:relative;isolation:isolate;margin:17px 0 18px;padding:19px 18px 17px;border:1px solid #fff9;border-radius:28px;background:linear-gradient(135deg,var(--green),var(--blue));box-shadow:0 10px 28px #3857460b;overflow:hidden}
-.cover::after,.cover::before{content:"";position:absolute;z-index:-1;pointer-events:none;width:240px;height:160px;right:-65px;top:-65px;border:1px solid #fff9;border-radius:50%;transform:rotate(-23deg)}
-.cover::after{right:-76px;top:-52px;background:#ffffff29}
+.cover{
+  position:relative;isolation:isolate;
+  margin:20px 0 25px;padding:20px 18px 18px;
+  border:1px solid #347d6380;border-radius:32px;
+  background:var(--green);
+  box-shadow:0 5px 0 -1px #73AC82,0 7px 0 -2px var(--fern),0 14px 19px -9px #204a3b70;
+}
+.cover-light{
+  position:absolute;inset:0;width:100%;height:100%;
+  border-radius:inherit;z-index:-2;pointer-events:none;
+}
+.cover::after{
+  content:"";position:absolute;inset:0;z-index:-1;
+  border-radius:inherit;pointer-events:none;
+  background:radial-gradient(ellipse at 11% 19%,#fff9,transparent 61%);
+  box-shadow:inset 0 2px 1px #fff, inset 2px 0 3px #fff9,
+    inset 0 -5px 2px #347d6338,inset 0 -8px 2px #fff6;
+}
 .eyebrow{font-size:12px;letter-spacing:.18em;font-weight:650}
 h1,h2,p{margin:0}h1{font-size:clamp(32px,9vw,46px);font-weight:650;letter-spacing:-.065em;line-height:1.17;margin:4px 0 7px;font-variant-numeric:tabular-nums}
-.month-nav button{width:44px;padding:0;font-size:23px;background:#f8fbf6c9}
+.cover .local{color:var(--ink)}
 .actions{justify-content:flex-start;flex-wrap:wrap;margin-top:15px}
+.cover .actions{gap:10px}
+.cover button{
+  --lens-top:#ffffffe8;
+  --lens-center:#eaf5ff33;
+  --lens-base:#b9dcfaa6;
+  --lens-edge:#3979c552;
+  --lens-wall:#203e7047;
+  color:var(--sky-ink);border-color:var(--lens-edge);
+  background:radial-gradient(ellipse at 46% -24%,var(--lens-top),transparent 70%),
+    linear-gradient(180deg,var(--lens-center) 26%,var(--lens-base) 83%,var(--lens-top) 97%);
+  box-shadow:inset 0 1px 1px #fff,inset 0 -3px 2px var(--lens-wall),
+    inset 2px 0 2px #fff9,inset -2px 0 3px #fff8,
+    0 3px 0 -1px var(--lens-wall),0 6px 9px -5px var(--lens-wall);
+}
+.cover button:hover{--lens-center:#eaf5ffbf}
+.cover button:active:not(:disabled){transform:translateY(2px)}
+.cover .primary{
+  --lens-top:#73AC82;
+  --lens-center:var(--fern);
+  --lens-base:var(--ink);
+  --lens-edge:var(--fern);
+  --lens-wall:var(--ink);
+  color:#fff;
+  background:radial-gradient(ellipse at 50% 0%,#ffffff24,transparent 60%),
+    linear-gradient(var(--lens-center) 16%,var(--lens-base) 83%,var(--lens-top));
+}
+.cover .primary:hover{--lens-center:#286650}
+.month-nav button{width:44px;padding:0;font-size:23px}
+@media(prefers-reduced-motion:reduce){.cover button:active:not(:disabled){transform:none}}
+@media(forced-colors:active){.cover-light,.cover::after{display:none}}
 .section-head{margin-bottom:9px}.section-head button{font-size:13px;padding-inline:11px}
 h2{font-size:19px;line-height:1.35}
 .album{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -52,6 +106,34 @@ textarea{min-height:100px;resize:vertical}
 <main class="shell">
 <header><div class="brand">浮日<small>Daydrift</small></div><button id="backup">本地备份</button></header>
 <section class="cover" aria-labelledby="month-title">
+<svg class="cover-light" viewBox="0 0 640 190" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+<defs>
+  <linearGradient id="cover-depth" x1="0" y1="0" x2="0.95" y2="1">
+    <stop stop-color="#B8D59B"/>
+    <stop offset=".62" stop-color="#73AC82"/>
+    <stop offset="1" stop-color="#347D63"/>
+  </linearGradient>
+  <linearGradient id="cover-sky" x1="0" y1="0" x2="1" y2=".8">
+    <stop stop-color="#EAF5FF"/>
+    <stop offset=".55" stop-color="#B9DCFA"/>
+    <stop offset="1" stop-color="#78B4EC"/>
+  </linearGradient>
+  <g id="cover-substrate">
+    <path fill="url(#cover-depth)" d="M0 155C129 193 205 71 337 119S526 109 640 22V190H0Z"/>
+    <path fill="url(#cover-sky)" d="M292 0H640V54C589 52 539 133 443 120S347 42 292 0Z"/>
+    <path fill="none" stroke="#E8F1D9" stroke-opacity=".7" d="M0 165C129 203 205 81 337 129S526 119 640 32"/>
+  </g>
+  <clipPath id="cover-rim">
+    <path clip-rule="evenodd" d="M0 0H640V190H0Z M0 18Q0 7 32 7H608Q626 7 626 25V156Q626 175 605 175H34Q12 175 12 155V33Q12 18 0 18Z"/>
+  </clipPath>
+</defs>
+<use href="#cover-substrate"/>
+<g clip-path="url(#cover-rim)">
+  <rect width="640" height="190" fill="#E8F1D9"/>
+  <use href="#cover-substrate" transform="translate(34 14) scale(.96 .94)"/>
+  <rect width="640" height="190" fill="#EAF5FF" opacity=".24"/>
+</g>
+</svg>
 <div class="eyebrow">月册</div>
 <div class="row"><h1 id="month-title"></h1><div class="month-nav"><button id="prev" aria-label="上个月">‹</button><button id="next" aria-label="下个月">›</button></div></div>
 <p class="local" id="month-count"></p>
