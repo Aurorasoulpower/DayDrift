@@ -1,0 +1,602 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<title>浮日 Daydrift</title>
+<style>
+:root{color-scheme:light;--paper:#F2EFE8;--ink:#204A3B;--muted:#50685e;--green:#dce8dc;--blue:#dce9ec;--line:#204a3b26}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 system-ui,sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:#fbf9f3;border-radius:999px;min-height:44px;padding:8px 15px}
+button:hover{background:var(--green)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #407a76;outline-offset:3px}
+button:disabled{opacity:.5;cursor:default}
+.primary{background:var(--ink);color:#fff;border-color:transparent}.primary:hover{background:#316452}
+[hidden]{display:none!important}
+.shell{width:min(100%,690px);margin:auto;padding:20px clamp(15px,5vw,32px) 26px}
+header,.row,.month-nav,.actions,.section-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.brand{font-size:23px;font-weight:750;letter-spacing:.12em}.brand small{font:500 11px/1 system-ui;letter-spacing:.13em;margin-left:7px}
+.local,.muted,footer,.meta{color:var(--muted);font-size:13px}
+.cover{position:relative;isolation:isolate;margin:17px 0 18px;padding:19px 18px 17px;border:1px solid #fff9;border-radius:28px;background:linear-gradient(135deg,var(--green),var(--blue));box-shadow:0 10px 28px #3857460b;overflow:hidden}
+.cover::after,.cover::before{content:"";position:absolute;z-index:-1;pointer-events:none;width:240px;height:160px;right:-65px;top:-65px;border:1px solid #fff9;border-radius:50%;transform:rotate(-23deg)}
+.cover::after{right:-76px;top:-52px;background:#ffffff29}
+.eyebrow{font-size:12px;letter-spacing:.18em;font-weight:650}
+h1,h2,p{margin:0}h1{font-size:clamp(32px,9vw,46px);font-weight:650;letter-spacing:-.065em;line-height:1.17;margin:4px 0 7px;font-variant-numeric:tabular-nums}
+.month-nav button{width:44px;padding:0;font-size:23px;background:#f8fbf6c9}
+.actions{justify-content:flex-start;flex-wrap:wrap;margin-top:15px}
+.section-head{margin-bottom:9px}.section-head button{font-size:13px;padding-inline:11px}
+h2{font-size:19px;line-height:1.35}
+.album{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card{display:flex;flex-direction:column;text-align:left;padding:7px;border-radius:20px;background:#fcfaf5;min-width:0;overflow:hidden;box-shadow:0 3px 10px #204a3b09}
+.card img,.card canvas,.paper-note{width:100%;aspect-ratio:1.52;object-fit:cover;border-radius:14px;display:block}
+.paper-note{display:grid;place-items:center;background:repeating-linear-gradient(#ece9dc 0 1px,#f7f3e8 1px 16px);color:#59766a;font:32px Georgia,serif}
+.card-copy{padding:5px 5px 2px;width:100%;min-width:0}.meta{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.caption{display:block;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.empty{grid-column:1/-1;padding:24px 15px;border:1px dashed var(--line);border-radius:20px;background:#faf8f080}
+footer{margin-top:18px;padding-top:11px;border-top:1px solid var(--line)}
+.notice{padding:8px 0;overflow-wrap:anywhere}.error{color:#8b3529}
+dialog{width:min(calc(100% - 24px),490px);max-height:calc(100% - 24px);max-height:calc(100dvh - 24px);overflow:auto;border:1px solid var(--line);border-radius:28px;padding:17px;background:#faf8f1;color:var(--ink);box-shadow:0 18px 64px #173a3940;overscroll-behavior:contain}
+dialog::backdrop{background:#173a3959}.dialog-head{margin-bottom:10px}.close{padding:0;width:44px;font-size:22px;flex:none}
+label{display:block;margin:12px 0 4px;font-weight:600}
+input,textarea{display:block;width:100%;min-width:0;padding:9px;border:1px solid var(--line);border-radius:12px;background:#fffdf8;font-size:16px}
+textarea{min-height:100px;resize:vertical}
+.detail-image img,.detail-image canvas,#photo-preview{display:block;width:100%;max-height:46vh;object-fit:contain;background:var(--green);border-radius:20px}
+#detail-place{margin-top:7px;white-space:normal;overflow-wrap:anywhere}
+.detail-copy{white-space:pre-wrap;overflow-wrap:anywhere;margin:11px 0}.stack>*+*{margin-top:10px}
+@media(min-width:600px){.album{gap:14px}.cover{padding:23px}.shell{padding-top:30px}}
+</style>
+</head>
+<body>
+<main class="shell">
+<header><div class="brand">浮日<small>Daydrift</small></div><button id="backup">本地备份</button></header>
+<section class="cover" aria-labelledby="month-title">
+<div class="eyebrow">月册</div>
+<div class="row"><h1 id="month-title"></h1><div class="month-nav"><button id="prev" aria-label="上个月">‹</button><button id="next" aria-label="下个月">›</button></div></div>
+<p class="local" id="month-count"></p>
+<div class="actions"><button class="primary" id="new" disabled>＋ 记一条</button><button id="wander" disabled>随便翻翻</button></div>
+</section>
+<div id="status" class="notice" role="status" hidden></div>
+<section aria-labelledby="album-title">
+<div class="section-head"><h2 id="album-title">我的回忆</h2><button id="toggle-samples">看样例</button></div>
+<div class="album" id="album"></div>
+</section>
+<footer>回忆保存在当前浏览器。换设备或清理浏览器数据前，请导出备份。</footer>
+</main>
+<dialog id="detail" aria-labelledby="detail-title">
+<div class="row dialog-head"><h2 id="detail-title"></h2><button class="close" data-close aria-label="关闭">×</button></div>
+<div class="detail-image" id="detail-image"></div>
+<p class="meta" id="detail-place"></p>
+<p class="detail-copy" id="detail-text"></p>
+<div class="actions"><button id="edit">编辑</button><button id="again">再翻一条</button></div>
+</dialog>
+<dialog id="editor" aria-labelledby="editor-title">
+<div class="row dialog-head"><h2 id="editor-title"></h2><button class="close" data-close aria-label="关闭">×</button></div>
+<form id="entry-form">
+<label for="date">日期</label><input id="date" type="date" required min="0001-01-01" max="9999-12-31">
+<label for="place">地点（选填）</label><input id="place" maxlength="100">
+<label for="words">文字</label><textarea id="words" maxlength="4000" placeholder="写几句，或选一张照片"></textarea>
+<label for="photo">照片</label><input id="photo" type="file" accept="image/*">
+<p class="muted" id="photo-status"></p>
+<img id="photo-preview" alt="待保存的照片" hidden>
+<button type="button" id="remove-photo" hidden>移除照片</button>
+<p class="notice error" id="form-error" role="alert" hidden></p>
+<div class="actions"><button class="primary" id="save">保存回忆</button></div>
+</form>
+</dialog>
+<dialog id="backup-dialog" aria-labelledby="backup-title">
+<div class="row dialog-head"><h2 id="backup-title">本地备份</h2><button class="close" data-close aria-label="关闭">×</button></div>
+<div class="stack">
+<p>导出包含全部真实回忆、地点和压缩后的照片。备份文件可直接读取，请自行保管。</p>
+<p class="muted">恢复会合并记录。相同记录会跳过，同一记录的不同版本会保留两份。</p>
+<button id="export" disabled>导出 JSON</button>
+<label for="restore">选择浮日备份</label><input id="restore" type="file" accept=".json,application/json" disabled>
+<p class="notice" id="backup-status" role="status" hidden></p>
+</div>
+</dialog>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const PHOTO_LIMIT = 700000;
+const INPUT_LIMIT = 25 * 1024 * 1024;
+const STORAGE_LIMIT = 48 * 1024 * 1024;
+const RECORD_LIMIT = 2000;
+const dateLabel = date => date.slice(0, 4) + '年' + Number(date.slice(5, 7)) + '月' + Number(date.slice(8)) + '日';
+function today() {
+  const now = new Date();
+  return [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((part, i) => String(part).padStart(i ? 2 : 4, '0')).join('-');
+}
+const sampleMonth = today().slice(0, 7);
+function savedMonth() {
+  try {
+    const value = sessionStorage.getItem('daydrift-month');
+    if (validDate(value+'-01')) return value;
+  } catch {}
+  return sampleMonth;
+}
+const samples = [
+  { id:'food', date:sampleMonth+'-26', place:'厨房', text:'加了两个鸡蛋的晚饭。汤还热，窗外已经暗下来了。', title:'一碗热汤面' },
+  { id:'night', date:sampleMonth+'-21', place:'回家的路上', text:'隔着车窗拍的。灯都糊成一团，看起来倒比当时安静。', title:'窗外的夜灯' },
+  { id:'walk', date:sampleMonth+'-13', place:'河堤', text:'沿河绕了一小圈。风起的时候，草一起倒向水边。', title:'傍晚去散步' },
+  { id:'note', date:sampleMonth+'-04', place:'', text:'今天把窗打开了一整天。', title:'今天开着窗' }
+];
+let records = [], month = savedMonth(), personalMonth = month, demo = false;
+let current, editing, draftPhoto = '', busy = false, backupBusy = false, database;
+function message(id, text = '', error = false) {
+  const el = $(id);
+  el.textContent = text;
+  el.hidden = !text;
+  el.classList.toggle('error', error);
+}
+function openDatabase() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open('daydrift-v01', 1);
+    request.onupgradeneeded = () => request.result.createObjectStore('entries', {keyPath:'id'});
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = request.onblocked = () => reject(Error('无法打开本地存储。'));
+  });
+}
+function readEntries() {
+  return new Promise((resolve, reject) => {
+    const request = database.transaction('entries').objectStore('entries').getAll();
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(Error('读取本地回忆失败。'));
+  });
+}
+// Read and write in one transaction so tabs and backup imports cannot overwrite a stale snapshot.
+function changeEntries(prepare) {
+  return new Promise((resolve, reject) => {
+    const transaction = database.transaction('entries', 'readwrite');
+    const store = transaction.objectStore('entries');
+    const request = store.getAll();
+    let result, failure;
+    request.onsuccess = () => {
+      try {
+        result = prepare(request.result);
+        if (result.entries.length > RECORD_LIMIT || new Blob([JSON.stringify(result.entries)]).size > STORAGE_LIMIT) {
+          throw Error('已达到浮日的本地容量上限，无法保存本次改动。');
+        }
+        result.writes.forEach(entry => store.put(entry));
+      } catch (error) {
+        failure = error;
+        transaction.abort();
+      }
+    };
+    transaction.oncomplete = () => resolve(result);
+    transaction.onabort = () => reject(failure || Error('浏览器未能写入本地存储，请检查可用空间后重试。'));
+  });
+}
+function art(kind) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 480;
+  canvas.height = 316;
+  canvas.setAttribute('role', 'img');
+  canvas.setAttribute('aria-label', {food:'绘制样例：一碗汤面',night:'绘制样例：模糊的夜灯',walk:'绘制样例：河堤小路'}[kind]);
+  const ctx = canvas.getContext('2d');
+  let seed = 43;
+  const rnd = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+  function ellipse(x,y,rx,ry,fill) {
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);
+    ctx.fill();
+  }
+  function shape(color, points) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    points.forEach(([x,y]) => ctx.lineTo(x,y));
+    ctx.fill();
+  }
+  const sky = ctx.createLinearGradient(0,0,480,316);
+  const colors = {food:['#bca280','#675145'],night:['#3c5360','#151f29'],walk:['#cddfe0','#79918a']}[kind];
+  sky.addColorStop(0, colors[0]);
+  sky.addColorStop(1, colors[1]);
+  ctx.fillStyle = sky;
+  ctx.fillRect(0,0,480,316);
+  if (kind === 'food') {
+    shape('#aab6a2', [[0,200],[159,111],[273,316],[0,316]]);
+    ctx.filter = 'blur(9px)';
+    ellipse(245,178,159,127,'#483a3180');
+    ctx.filter = 'none';
+    ellipse(232,151,145,124,'#e5e0ca');
+    ellipse(232,150,126,106,'#777960');
+    ellipse(232,151,117,98,'#9c673d');
+    for (let i=0;i<86;i++) {
+      const x = 232+(rnd()-.5)*167, y = 150+(rnd()-.5)*138;
+      ctx.strokeStyle = i%4 ? '#d7aa68' : '#e9c588';
+      ctx.lineWidth = 2+rnd()*3;
+      ctx.beginPath();
+      ctx.moveTo(x,y);
+      ctx.bezierCurveTo(x-20,y-25,x+36,y-22,x+13,y+12);
+      ctx.stroke();
+    }
+    for (const [x,y] of [[196,116],[239,183]]) {
+      ellipse(x,y,38,28,'#eadcb4');
+      ellipse(x+5,y+2,16,15,'#d99636');
+    }
+    for (let i=0;i<40;i++) ellipse(180+rnd()*124,98+rnd()*106,2+rnd()*4,1+rnd()*3,i%2?'#4d6138':'#70834b');
+    shape('#4c392d',[[349,20],[355,16],[428,292],[421,294]]);
+    shape('#68503b',[[371,13],[377,11],[440,286],[434,287]]);
+  } else if (kind === 'night') {
+    ctx.filter='blur(7px)';
+    for(let i=0;i<24;i++){
+      const x=i*22, y=95+rnd()*98;
+      shape(i%3?'#223236':'#35484c',[[x,y],[x+25,y],[x+30,242],[x,242]]);
+    }
+    shape('#222b33',[[0,252],[226,200],[480,220],[480,316],[0,316]]);
+    for(let i=0;i<56;i++){
+      const x=rnd()*480,y=116+rnd()*127, size=2+rnd()*9;
+      ellipse(x,y,size,size,['#fbd295','#d7ded2','#af735d','#7db1ae'][i%4]);
+      if(i%4===0) ellipse(x,y+68,size*2,size/2,'#c49d776b');
+    }
+    ctx.filter='none';
+    shape('#283740b0',[[0,0],[42,0],[91,316],[0,316]]);
+  } else {
+    ellipse(374,65,34,34,'#f5e5bf99');
+    shape('#96aba0',[[0,155],[88,86],[166,133],[248,97],[364,148],[480,110],[480,220],[0,220]]);
+    shape('#77968b',[[0,168],[114,144],[203,169],[340,132],[480,157],[480,220],[0,220]]);
+    shape('#8daeb0',[[0,178],[480,164],[480,316],[0,316]]);
+    for(let i=0;i<125;i++) {
+      const y=176+rnd()*130,x=rnd()*480;
+      ctx.fillStyle=i%2?'#d5dcc37a':'#65888c72';
+      ctx.fillRect(x,y,4+rnd()*38,1+rnd()*1.5);
+    }
+    shape('#758569',[[0,219],[106,191],[212,194],[343,236],[480,257],[480,316],[0,316]]);
+    shape('#c1b294',[[0,260],[148,217],[208,203],[260,212],[177,228],[73,316],[0,316]]);
+    for(let i=0;i<190;i++){
+      const x=rnd()*480,y=245+rnd()*71;
+      if(x<78&&(y<265||x>42)) continue;
+      ctx.strokeStyle=['#596d51','#9a9d71','#c0b585'][i%3];
+      ctx.beginPath();
+      ctx.moveTo(x,y);
+      ctx.lineTo(x+6-rnd()*13,y-3-rnd()*21);
+      ctx.stroke();
+    }
+  }
+  for(let i=0;i<9500;i++){
+    ctx.fillStyle=i%2?'#fff4d217':'#1e302514';
+    ctx.fillRect(rnd()*480,rnd()*316,1.5,1.5);
+  }
+  return canvas;
+}
+function media(entry, placeholder = false) {
+  if (demo && entry.id !== 'note') return art(entry.id);
+  if (entry.photo) {
+    const image = new Image();
+    image.src = entry.photo;
+    image.alt = '回忆照片';
+    return image;
+  }
+  if (!placeholder) return '';
+  const note = document.createElement('span');
+  note.className = 'paper-note';
+  note.textContent = '“';
+  note.setAttribute('aria-hidden', 'true');
+  return note;
+}
+function render() {
+  if (!demo) {
+    try { sessionStorage.setItem('daydrift-month',month); } catch {}
+  }
+  const list = demo ? samples : records;
+  const entries = list.filter(entry => entry.date.startsWith(month+'-')).sort((a,b) => b.date.localeCompare(a.date));
+  $('month-title').textContent = month.replace('-', ' / ');
+  $('month-count').textContent = demo ? entries.length + ' 条绘制样例 · 独立预览' : entries.length + ' 条回忆 · 仅此浏览器';
+  $('album-title').textContent = demo ? '样例月册' : '我的回忆';
+  $('toggle-samples').textContent = demo ? '回到我的月册' : '看样例';
+  $('prev').disabled = month === '0001-01';
+  $('next').disabled = month === '9999-12';
+  $('wander').disabled = !demo && !database;
+  $('album').replaceChildren();
+  if (!entries.length) {
+    const empty = document.createElement('p');
+    empty.className = 'empty';
+    empty.textContent = demo ? '这个月没有样例。' : '这个月还没有回忆。留下一句话，或选一张照片。';
+    $('album').append(empty);
+  }
+  for (const entry of entries) {
+    const card = document.createElement('button');
+    card.className = 'card';
+    const copy = document.createElement('span');
+    copy.className = 'card-copy';
+    const meta = document.createElement('span');
+    meta.className = 'meta';
+    meta.textContent = Number(entry.date.slice(8)) + ' 日' + (demo ? ' · 样例' : '') + (entry.place ? ' · '+entry.place : '');
+    const caption = document.createElement('span');
+    caption.className = 'caption';
+    caption.textContent = entry.title || entry.text.trimStart().split('\n')[0] || '照片';
+    copy.append(meta, caption);
+    card.append(media(entry, true), copy);
+    card.onclick = () => showDetail(entry);
+    $('album').append(card);
+  }
+}
+function stepMonth(delta) {
+  const [year, number] = month.split('-').map(Number);
+  const index = year * 12 + number - 1 + delta;
+  month = String(Math.floor(index / 12)).padStart(4,'0') + '-' + String(index % 12 + 1).padStart(2,'0');
+  render();
+}
+function showDetail(entry, wandering = false) {
+  current = entry;
+  $('detail-title').textContent = dateLabel(entry.date);
+  $('detail-place').textContent = [demo ? '样例' : '', entry.place].filter(Boolean).join(' · ');
+  $('detail-text').textContent = entry.text;
+  $('detail-image').replaceChildren(media(entry));
+  $('edit').hidden = demo || !database;
+  $('again').hidden = !wandering;
+  if (!$('detail').open) $('detail').showModal();
+}
+function loadRound() {
+  try {
+    const ids = JSON.parse(sessionStorage.getItem('daydrift-round'));
+    if (Array.isArray(ids)) return new Set(ids.filter(id => typeof id === 'string'));
+  } catch {}
+  return new Set();
+}
+const rounds = {demo:new Set(), personal:loadRound()};
+function wander() {
+  const pool = demo ? samples : records;
+  if (!pool.length) {
+    message('status','还没有回忆。记下一条后，就可以随便翻翻。');
+    return;
+  }
+  const seen = rounds[demo ? 'demo' : 'personal'];
+  let remaining = pool.filter(entry => !seen.has(entry.id));
+  if (!remaining.length) {
+    seen.clear();
+    remaining = pool.length > 1 ? pool.filter(entry => entry.id !== current?.id) : pool;
+  }
+  const entry = remaining[Math.floor(Math.random()*remaining.length)];
+  seen.add(entry.id);
+  if (!demo) {
+    try { sessionStorage.setItem('daydrift-round',JSON.stringify([...seen])); } catch {}
+  }
+  message('status');
+  showDetail(entry, true);
+}
+function updatePhoto() {
+  $('photo-preview').hidden = !draftPhoto;
+  if (draftPhoto) $('photo-preview').src = draftPhoto;
+  else $('photo-preview').removeAttribute('src');
+  $('remove-photo').hidden = !draftPhoto;
+}
+function startEdit(entry) {
+  if (!database) return;
+  if ($('detail').open) $('detail').close();
+  editing = entry;
+  draftPhoto = entry?.photo || '';
+  $('entry-form').reset();
+  $('editor-title').textContent = entry ? '编辑回忆' : '记一条回忆';
+  $('date').value = entry?.date || (month === sampleMonth || demo ? today() : month+'-01');
+  $('place').value = entry?.place || '';
+  $('words').value = entry?.text || '';
+  message('form-error');
+  $('photo-status').textContent = '选一张照片，原图会保留在原处。';
+  updatePhoto();
+  $('editor').showModal();
+}
+function loadImage(src) {
+  const image = new Image();
+  image.src = src;
+  return image.decode().then(() => image);
+}
+async function compress(file) {
+  if (!file.size || file.size > INPUT_LIMIT) throw Error('请选择不超过 25 MiB 的照片。');
+  const url = URL.createObjectURL(file);
+  try {
+    const image = await loadImage(url).catch(() => { throw Error('浏览器无法读取这张照片，请试试 JPEG、PNG 或 WebP。'); });
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d', {alpha:false});
+    let scale = Math.min(1, 1600 / Math.max(image.naturalWidth, image.naturalHeight));
+    for (let attempt = 0; attempt < 5; attempt++) {
+      canvas.width = Math.max(1, Math.round(image.naturalWidth*scale));
+      canvas.height = Math.max(1, Math.round(image.naturalHeight*scale));
+      ctx.fillStyle = '#F2EFE8';
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.drawImage(image,0,0,canvas.width,canvas.height);
+      for (const quality of [.84,.7,.56]) {
+        const encoded = canvas.toDataURL('image/jpeg', quality);
+        if (encoded.startsWith('data:image/jpeg;base64,') && encoded.length <= PHOTO_LIMIT) return encoded;
+      }
+      scale *= .72;
+    }
+    throw Error('这张照片压缩后仍太大，请选择较小的照片。');
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+function setBusy(value) {
+  busy = value;
+  for (const id of ['save','photo','remove-photo']) $(id).disabled = value;
+  $('editor').querySelector('[data-close]').disabled = value;
+}
+$('photo').onchange = async () => {
+  const file = $('photo').files[0];
+  if (!file) return;
+  setBusy(true);
+  $('photo-status').textContent = '正在处理照片…';
+  message('form-error');
+  try {
+    draftPhoto = await compress(file);
+    $('photo-status').textContent = '照片已压缩，保存后写入本机。';
+    updatePhoto();
+  } catch (error) {
+    $('photo-status').textContent = draftPhoto ? '保留原先选择的照片。' : '未添加照片。';
+    message('form-error', error.message, true);
+  } finally {
+    $('photo').value = '';
+    setBusy(false);
+  }
+};
+$('remove-photo').onclick = () => {
+  draftPhoto = '';
+  $('photo-status').textContent = '已移除待保存的照片。';
+  updatePhoto();
+};
+const newId = () => [...crypto.getRandomValues(new Uint8Array(16))].map(n => n.toString(16).padStart(2,'0')).join('');
+function validDate(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith('0000')) return false;
+  const parsed = new Date(value+'T00:00:00Z');
+  return Number.isFinite(+parsed) && parsed.toISOString().slice(0,10) === value;
+}
+const fieldsMatch = (a,b) => ['date','place','text','photo'].every(key => a[key] === b[key]);
+$('entry-form').onsubmit = async event => {
+  event.preventDefault();
+  if (busy) return;
+  const entry = {id:editing?.id || newId(), date:$('date').value, place:$('place').value.trim(), text:$('words').value, photo:draftPhoto};
+  if (editing?.sourceId) entry.sourceId = editing.sourceId;
+  if (!validDate(entry.date) || (!entry.text.trim() && !entry.photo)) {
+    message('form-error','请填写有效日期，并输入文字或选择照片。',true);
+    return;
+  }
+  setBusy(true);
+  try {
+    const result = await changeEntries(existing => {
+      const prior = existing.find(item => item.id === entry.id);
+      if (editing && (!prior || !fieldsMatch(prior, editing))) throw Error('这条回忆已在另一页面修改。请关闭编辑后重新打开。');
+      return {entries:[...existing.filter(item => item.id !== entry.id),entry],writes:[entry]};
+    });
+    records = result.entries;
+    demo = false;
+    month = entry.date.slice(0,7);
+    $('editor').close();
+    render();
+    message('status','已保存到本机。');
+    showDetail(entry);
+  } catch (error) {
+    message('form-error',error.message,true);
+  } finally {
+    setBusy(false);
+  }
+};
+function backupBusyState(value) {
+  backupBusy = value;
+  $('export').disabled = value || !database;
+  $('restore').disabled = value || !database;
+  $('backup-dialog').querySelector('[data-close]').disabled = value;
+}
+$('export').onclick = async () => {
+  backupBusyState(true);
+  try {
+    const entries = await readEntries();
+    const blob = new Blob([JSON.stringify({format:'Daydrift',version:1,entries})],{type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'Daydrift-'+today()+'.json';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+    message('backup-status','已交给浏览器下载，共 '+entries.length+' 条。请在下载位置确认文件。');
+  } catch (error) {
+    message('backup-status',error.message,true);
+  } finally {
+    backupBusyState(false);
+  }
+};
+async function readBackup(file) {
+  if (file.size > STORAGE_LIMIT + 1024) throw Error('备份文件超过浮日的容量上限。');
+  let data;
+  try { data = JSON.parse(await file.text()); }
+  catch { throw Error('无法读取 JSON 备份。'); }
+  if (data?.format !== 'Daydrift' || data.version !== 1 || !Array.isArray(data.entries) || data.entries.length > RECORD_LIMIT) {
+    throw Error('文件不是受支持的浮日 v0.1 备份。');
+  }
+  const ids = new Set();
+  const entries = [];
+  for (const item of data.entries) {
+    if (!item || typeof item.id !== 'string' || !/^[a-f0-9]{32}$/.test(item.id) || ids.has(item.id) ||
+        (item.sourceId !== undefined && (typeof item.sourceId !== 'string' || !/^[a-f0-9]{32}$/.test(item.sourceId) || item.sourceId === item.id)) ||
+        !validDate(item.date) || typeof item.place !== 'string' || item.place.length > 100 ||
+        typeof item.text !== 'string' || item.text.length > 4000 || typeof item.photo !== 'string' ||
+        (!item.text.trim() && !item.photo)) throw Error('备份包含无效或重复的记录。');
+    if (item.photo) {
+      if (item.photo.length > PHOTO_LIMIT || !/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(item.photo)) {
+        throw Error('备份中的照片格式或大小无效。');
+      }
+      const image = await loadImage(item.photo).catch(() => { throw Error('备份中有照片无法解码。'); });
+      if (Math.max(image.naturalWidth,image.naturalHeight) > 1600) throw Error('备份中的照片尺寸超限。');
+    }
+    ids.add(item.id);
+    const entry = {id:item.id,date:item.date,place:item.place,text:item.text,photo:item.photo};
+    if (item.sourceId) entry.sourceId = item.sourceId;
+    entries.push(entry);
+  }
+  return entries;
+}
+$('restore').onchange = async () => {
+  const file = $('restore').files[0];
+  if (!file) return;
+  backupBusyState(true);
+  message('backup-status','正在检查备份…');
+  try {
+    const incoming = await readBackup(file);
+    const result = await changeEntries(existing => {
+      const byId = new Map(existing.map(entry => [entry.id,entry]));
+      const writes = [];
+      let conflicts = 0;
+      for (const entry of incoming) {
+        const prior = byId.get(entry.id);
+        const sourceId = entry.sourceId || entry.id;
+        if ([...byId.values()].some(item => (item.sourceId || item.id) === sourceId && fieldsMatch(item,entry))) continue;
+        const merged = prior ? {...entry,id:newId(),sourceId} : entry;
+        if (prior) conflicts++;
+        byId.set(merged.id,merged);
+        writes.push(merged);
+      }
+      return {entries:[...byId.values()],writes,conflicts};
+    });
+    records = result.entries;
+    if (result.writes.length) {
+      demo = false;
+      month = result.writes.reduce((latest,entry) => entry.date > latest ? entry.date : latest,'').slice(0,7);
+    }
+    render();
+    message('backup-status','已合并 '+result.writes.length+' 条，跳过 '+(incoming.length-result.writes.length)+' 条，另存的冲突版本 '+result.conflicts+' 条。');
+  } catch (error) {
+    message('backup-status',error.message,true);
+  } finally {
+    $('restore').value = '';
+    backupBusyState(false);
+  }
+};
+$('prev').onclick = () => stepMonth(-1);
+$('next').onclick = () => stepMonth(1);
+$('new').onclick = () => startEdit();
+$('edit').onclick = () => startEdit(current);
+$('wander').onclick = $('again').onclick = wander;
+$('toggle-samples').onclick = () => {
+  if (!demo) personalMonth = month;
+  demo = !demo;
+  month = demo ? sampleMonth : personalMonth;
+  if (database) message('status');
+  render();
+};
+$('backup').onclick = () => {
+  message('backup-status',database ? '' : '本地存储不可用，无法操作备份。',!database);
+  $('backup-dialog').showModal();
+};
+document.querySelectorAll('[data-close]').forEach(button => button.onclick = () => button.closest('dialog').close());
+$('editor').oncancel = event => { if (busy) event.preventDefault(); };
+$('backup-dialog').oncancel = event => { if (backupBusy) event.preventDefault(); };
+async function initialize() {
+  render();
+  try {
+    database = await openDatabase();
+    records = await readEntries();
+    $('new').disabled = false;
+    backupBusyState(false);
+    render();
+  } catch {
+    database = undefined;
+    render();
+    message('status','此浏览器未能打开本地存储。请用支持本地 HTML 和 IndexedDB 的浏览器打开。',true);
+  }
+}
+initialize();
+</script>
+</body>
+</html>
