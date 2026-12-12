@@ -63,6 +63,29 @@ async function snap(name){
   const {data}=await call('Page.captureScreenshot',{format:'png'});
   await fs.writeFile(dir+'/'+name+'.png',Buffer.from(data,'base64'));
 }
+async function checkRefraction() {
+  await call('Emulation.setDeviceMetricsOverride',{width:390,height:320,deviceScaleFactor:1,mobile:true});
+  await run(`(() => {
+    const photo = document.querySelector('.card img');
+    const dock = document.querySelector('#dock');
+    window.scrollTo(0, Math.max(0, photo.getBoundingClientRect().bottom + scrollY - dock.getBoundingClientRect().bottom));
+  })()`);
+  await wait('document.querySelector("#dock").classList.contains("ready")');
+  const pixels = `(() => {
+    const lens = document.querySelector('#dock-lens');
+    return [...lens.getContext('2d').getImageData(lens.width >> 1, 0, 1, lens.height).data];
+  })()`;
+  const before = await run(pixels);
+  assert.ok(before.some((value, index) => index % 4 === 3 && value === 255));
+  await run('window.scrollBy(0, 24)');
+  await wait(pixels + '.join(",") !== ' + JSON.stringify(before.join(',')));
+  await run('window.scrollTo(0, document.documentElement.scrollHeight)');
+  await wait('!document.querySelector("#dock").classList.contains("ready")');
+  assert.equal(await run(`[...document.querySelectorAll('.card')].at(-1).getBoundingClientRect().bottom
+    <= document.querySelector('#dock').getBoundingClientRect().top`),true);
+  await width(390);
+  await run('window.scrollTo(0, 0)');
+}
 async function main(){
   let data;
   for(let i=0;i<100&&!data;i++){try{data=await fs.readFile(dir+'/profile/DevToolsActivePort','utf8')}catch{};if(!data)await new Promise(r=>setTimeout(r,60))}
@@ -81,6 +104,7 @@ async function main(){
   await width(390);
   await navigate(fileURL);
   await fit();
+  assert.equal(await run('document.querySelector("#dock").classList.contains("ready")'),false);
   await click('#wander');
   assert.match(await run('document.querySelector("#status").textContent'),/还没有/);
   await click('#toggle-samples');
@@ -105,14 +129,20 @@ async function main(){
   assert.equal(seen.size,4);
   await click('#detail [data-close]');
   await click('#toggle-samples');
+  await run('document.querySelector("#new").focus()');
   await click('#new');
+  assert.equal(await run('document.activeElement === document.querySelector("#editor [data-close]")'),true);
   await fit();
   await snap('editor-360');
   await click('#save');
   assert.match(await run('document.querySelector("#form-error").textContent'),/请输入|输入文字/);
   const png=await run(`(() => {
     const c=document.createElement('canvas'); c.width=2200; c.height=1200;
-    const context=c.getContext('2d'); context.fillStyle='#204a3b'; context.fillRect(0,0,2200,1200);
+    const context=c.getContext('2d');
+    for(let y=0;y<1200;y+=45){
+      context.fillStyle=['#204a3b','#c3aa76','#527bb0'][Math.floor(y/45)%3];
+      context.fillRect(0,y,2200,45);
+    }
     return c.toDataURL().split(',')[1];
   })()`);
   await fs.writeFile(dir+'/photo.png',Buffer.from(png,'base64'));
@@ -130,6 +160,7 @@ async function main(){
   await click('#save');
   await wait('document.querySelector("#detail").open && document.querySelector("#detail-text").textContent.includes("更新")');
   await click('#detail [data-close]');
+  assert.equal(await run('document.activeElement.id'),'new');
   await click('#new');
   await run('document.querySelector("#date").value="2025-01-03"; document.querySelector("#words").value="<b>纯文字</b>"');
   await click('#save');
@@ -184,6 +215,7 @@ async function main(){
   await setFile('#restore',dir+'/'+file);
   await wait('document.querySelector("#backup-status").textContent.includes("已合并 2")');
   await click('#backup-dialog [data-close]');
+  await checkRefraction();
   const restored=new Set();
   await click('#wander');
   for(let i=0;i<2;i++){

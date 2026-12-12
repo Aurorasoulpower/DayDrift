@@ -2,159 +2,128 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'">
 <title>浮日 Daydrift</title>
 <style>
-:root{
-  color-scheme:light;
-  --paper:#F2EFE8;
-  --ink:#204A3B;
-  --muted:#50685e;
-  --green:#E8F1D9;
-  --fern:#347D63;
-  --sky-ink:#203E70;
-  --line:#204a3b26;
+:root {
+  color-scheme: light;
+  --paper: #f8f5ee;
+  --ink: #282a25;
+  --muted: #64645a;
+  --line: #dbd7cb;
+  --dock-gap: max(12px, env(safe-area-inset-bottom));
+  --dock-height: 54px;
+  --dock-clearance: calc(var(--dock-gap) + var(--dock-height) + 18px);
 }
-*{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 system-ui,sans-serif}
-button,input,textarea{font:inherit;color:inherit}
-button{cursor:pointer;border:1px solid var(--line);background:#fbf9f3;border-radius:999px;min-height:44px;padding:8px 15px}
-button:hover{background:var(--green)}
-button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--sky-ink);outline-offset:3px}
-button:disabled{opacity:.5;cursor:default}
-.primary{background:var(--ink);color:#fff;border-color:transparent}.primary:hover{background:var(--fern)}
-[hidden]{display:none!important}
-.shell{width:min(100%,690px);margin:auto;padding:20px clamp(15px,5vw,32px) 26px}
-header,.row,.month-nav,.actions,.section-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.brand{font-size:23px;font-weight:750;letter-spacing:.12em}.brand small{font:500 11px/1 system-ui;letter-spacing:.13em;margin-left:7px}
-.local,.muted,footer,.meta{color:var(--muted);font-size:13px}
-.cover{
-  position:relative;isolation:isolate;
-  margin:20px 0 25px;padding:20px 18px 18px;
-  border:1px solid #347d6380;border-radius:32px;
-  background:var(--green);
-  box-shadow:0 5px 0 -1px #73AC82,0 7px 0 -2px var(--fern),0 14px 19px -9px #204a3b70;
+* { box-sizing: border-box; }
+html { scroll-padding-bottom: var(--dock-clearance); }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.55 system-ui, sans-serif; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; border: 1px solid var(--line); border-radius: 6px; background: transparent; min-height: 44px; padding: 7px 11px; }
+button:hover:not(:disabled) { background: #282a250a; }
+button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid #3979c5; outline-offset: 2px; }
+button:disabled { opacity: .5; cursor: default; }
+.primary { background: var(--ink); color: var(--paper); }
+.primary:hover:not(:disabled) { background: #45473f; }
+[hidden] { display: none !important; }
+.shell {
+  max-width: 440px; margin: auto;
+  padding: max(21px, env(safe-area-inset-top)) max(22px, env(safe-area-inset-right))
+    calc(var(--dock-clearance) + 20px) max(22px, env(safe-area-inset-left));
 }
-.cover-light{
-  position:absolute;inset:0;width:100%;height:100%;
-  border-radius:inherit;z-index:-2;pointer-events:none;
+header, .row, .month-nav, .section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+h1, h2, p { margin: 0; }
+.brand, #month-title { font: 600 21px/1.1 "Noto Serif CJK SC", "Songti SC", serif; }
+.brand { letter-spacing: .14em; }
+.brand small { margin-left: 7px; font: 500 11px/1 system-ui, sans-serif; letter-spacing: .1em; }
+.month { margin: 26px 0 8px; border-bottom: 1px solid var(--line); }
+#month-title { font-size: 20px; }
+#month-year { margin-left: 10px; font: 12px/1.2 ui-monospace, monospace; color: var(--muted); }
+.month-nav { gap: 0; }
+.month-nav button { border: 0; width: 44px; padding: 0; font-size: 23px; }
+.muted, footer, .meta { color: var(--muted); font-size: 13px; }
+.section-head { margin: 2px 0 12px; flex-wrap: wrap; }
+.section-head h2 { font-size: 13px; font-weight: 600; color: var(--muted); }
+header button, .section-head button { border-color: transparent; font-size: 13px; }
+.album { display: grid; gap: 26px; }
+.card { display: block; width: 100%; min-width: 0; padding: 0; border: 0; border-radius: 3px; text-align: left; }
+.photo { display: block; width: 100%; height: auto; border-radius: 3px; }
+.card-copy { display: grid; grid-template-columns: 46px minmax(0, 1fr); align-items: baseline; gap: 9px; padding: 11px 0 4px; }
+.card-copy time { font-variant-numeric: tabular-nums; font-size: 12px; }
+.caption { display: block; font-weight: 650; }
+.caption, .card-copy .meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card-copy .meta { display: block; }
+.card--text { border-block: 1px solid var(--line); }
+.card--text .card-copy { padding-block: 13px; }
+.empty { padding: 19px 0; color: var(--muted); }
+footer { margin-top: 24px; padding-top: 11px; border-top: 1px solid var(--line); }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 15px; }
+.dock {
+  position: fixed; z-index: 1; bottom: var(--dock-gap);
+  left: max(13px, env(safe-area-inset-left)); right: max(13px, env(safe-area-inset-right));
+  max-width: 400px; margin-inline: auto; height: var(--dock-height);
+  display: grid; grid-template-columns: 1fr 1fr; align-items: center;
+  border-radius: 17px; overflow: hidden; isolation: isolate; background: #faf8f2f2;
+  box-shadow: 0 2px 8px #24271913;
 }
-.cover::after{
-  content:"";position:absolute;inset:0;z-index:-1;
-  border-radius:inherit;pointer-events:none;
-  background:radial-gradient(ellipse at 11% 19%,#fff9,transparent 61%);
-  box-shadow:inset 0 2px 1px #fff, inset 2px 0 3px #fff9,
-    inset 0 -5px 2px #347d6338,inset 0 -8px 2px #fff6;
+.dock.ready { background: transparent; }
+.dock canvas, .dock::before, .dock::after { position: absolute; inset: 0; pointer-events: none; }
+.dock canvas { width: 100%; height: 100%; visibility: hidden; }
+.dock.ready canvas { visibility: visible; }
+.dock::before { content: ""; border-radius: inherit; background: #fcfaf399; z-index: 1; }
+.dock::after { content: ""; border-radius: inherit; border: 1px solid #3438282d; box-shadow: inset 0 1px #fff9; z-index: 1; }
+.dock button {
+  z-index: 2; display: flex; align-items: center; justify-content: center; gap: 8px;
+  height: 44px; background: transparent; border: 0; font-weight: 650; font-size: 14px;
 }
-.eyebrow{font-size:12px;letter-spacing:.18em;font-weight:650}
-h1,h2,p{margin:0}h1{font-size:clamp(32px,9vw,46px);font-weight:650;letter-spacing:-.065em;line-height:1.17;margin:4px 0 7px;font-variant-numeric:tabular-nums}
-.cover .local{color:var(--ink)}
-.actions{justify-content:flex-start;flex-wrap:wrap;margin-top:15px}
-.cover .actions{gap:10px}
-.cover button{
-  --lens-top:#ffffffe8;
-  --lens-center:#eaf5ff33;
-  --lens-base:#b9dcfaa6;
-  --lens-edge:#3979c552;
-  --lens-wall:#203e7047;
-  color:var(--sky-ink);border-color:var(--lens-edge);
-  background:radial-gradient(ellipse at 46% -24%,var(--lens-top),transparent 70%),
-    linear-gradient(180deg,var(--lens-center) 26%,var(--lens-base) 83%,var(--lens-top) 97%);
-  box-shadow:inset 0 1px 1px #fff,inset 0 -3px 2px var(--lens-wall),
-    inset 2px 0 2px #fff9,inset -2px 0 3px #fff8,
-    0 3px 0 -1px var(--lens-wall),0 6px 9px -5px var(--lens-wall);
+.dock button:focus-visible { outline-offset: -4px; }
+.dock button + button { position: relative; }
+.dock button + button::before { content: ""; position: absolute; left: 0; height: 27px; border-left: 1px solid #282a2527; }
+.icon { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.45; stroke-linecap: round; stroke-linejoin: round; }
+@media (forced-colors: active) {
+  .dock { border: 1px solid ButtonText; }
+  .dock.ready { background: Canvas; }
+  .dock.ready canvas, .dock::before, .dock::after { visibility: hidden; }
 }
-.cover button:hover{--lens-center:#eaf5ffbf}
-.cover button:active:not(:disabled){transform:translateY(2px)}
-.cover .primary{
-  --lens-top:#73AC82;
-  --lens-center:var(--fern);
-  --lens-base:var(--ink);
-  --lens-edge:var(--fern);
-  --lens-wall:var(--ink);
-  color:#fff;
-  background:radial-gradient(ellipse at 50% 0%,#ffffff24,transparent 60%),
-    linear-gradient(var(--lens-center) 16%,var(--lens-base) 83%,var(--lens-top));
-}
-.cover .primary:hover{--lens-center:#286650}
-.month-nav button{width:44px;padding:0;font-size:23px}
-@media(prefers-reduced-motion:reduce){.cover button:active:not(:disabled){transform:none}}
-@media(forced-colors:active){.cover-light,.cover::after{display:none}}
-.section-head{margin-bottom:9px}.section-head button{font-size:13px;padding-inline:11px}
-h2{font-size:19px;line-height:1.35}
-.album{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.card{display:flex;flex-direction:column;text-align:left;padding:7px;border-radius:20px;background:#fcfaf5;min-width:0;overflow:hidden;box-shadow:0 3px 10px #204a3b09}
-.card img,.card canvas,.paper-note{width:100%;aspect-ratio:1.52;object-fit:cover;border-radius:14px;display:block}
-.paper-note{display:grid;place-items:center;background:repeating-linear-gradient(#ece9dc 0 1px,#f7f3e8 1px 16px);color:#59766a;font:32px Georgia,serif}
-.card-copy{padding:5px 5px 2px;width:100%;min-width:0}.meta{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.caption{display:block;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.empty{grid-column:1/-1;padding:24px 15px;border:1px dashed var(--line);border-radius:20px;background:#faf8f080}
-footer{margin-top:18px;padding-top:11px;border-top:1px solid var(--line)}
 .notice{padding:8px 0;overflow-wrap:anywhere}.error{color:#8b3529}
-dialog{width:min(calc(100% - 24px),490px);max-height:calc(100% - 24px);max-height:calc(100dvh - 24px);overflow:auto;border:1px solid var(--line);border-radius:28px;padding:17px;background:#faf8f1;color:var(--ink);box-shadow:0 18px 64px #173a3940;overscroll-behavior:contain}
-dialog::backdrop{background:#173a3959}.dialog-head{margin-bottom:10px}.close{padding:0;width:44px;font-size:22px;flex:none}
+dialog{width:min(calc(100% - 24px),490px);max-height:calc(100% - 24px);max-height:calc(100dvh - 24px);overflow:auto;border:1px solid var(--line);border-radius:12px;padding:17px;background:var(--paper);color:var(--ink);box-shadow:0 18px 64px #173a3940;overscroll-behavior:contain}
+dialog::backdrop{background:#26282159}.dialog-head{margin-bottom:10px}.close{padding:0;width:44px;font-size:22px;flex:none}
 label{display:block;margin:12px 0 4px;font-weight:600}
 input,textarea{display:block;width:100%;min-width:0;padding:9px;border:1px solid var(--line);border-radius:12px;background:#fffdf8;font-size:16px}
 textarea{min-height:100px;resize:vertical}
-.detail-image img,.detail-image canvas,#photo-preview{display:block;width:100%;max-height:46vh;object-fit:contain;background:var(--green);border-radius:20px}
+.detail-image img,.detail-image canvas,#photo-preview{display:block;width:100%;max-height:46vh;object-fit:contain;background:#ede9df;border-radius:20px}
 #detail-place{margin-top:7px;white-space:normal;overflow-wrap:anywhere}
 .detail-copy{white-space:pre-wrap;overflow-wrap:anywhere;margin:11px 0}.stack>*+*{margin-top:10px}
-@media(min-width:600px){.album{gap:14px}.cover{padding:23px}.shell{padding-top:30px}}
 </style>
 </head>
 <body>
 <main class="shell">
 <header><div class="brand">浮日<small>Daydrift</small></div><button id="backup">本地备份</button></header>
-<section class="cover" aria-labelledby="month-title">
-<svg class="cover-light" viewBox="0 0 640 190" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-<defs>
-  <linearGradient id="cover-depth" x1="0" y1="0" x2="0.95" y2="1">
-    <stop stop-color="#B8D59B"/>
-    <stop offset=".62" stop-color="#73AC82"/>
-    <stop offset="1" stop-color="#347D63"/>
-  </linearGradient>
-  <linearGradient id="cover-sky" x1="0" y1="0" x2="1" y2=".8">
-    <stop stop-color="#EAF5FF"/>
-    <stop offset=".55" stop-color="#B9DCFA"/>
-    <stop offset="1" stop-color="#78B4EC"/>
-  </linearGradient>
-  <g id="cover-substrate">
-    <path fill="url(#cover-depth)" d="M0 155C129 193 205 71 337 119S526 109 640 22V190H0Z"/>
-    <path fill="url(#cover-sky)" d="M292 0H640V54C589 52 539 133 443 120S347 42 292 0Z"/>
-    <path fill="none" stroke="#E8F1D9" stroke-opacity=".7" d="M0 165C129 203 205 81 337 129S526 119 640 32"/>
-  </g>
-  <clipPath id="cover-rim">
-    <path clip-rule="evenodd" d="M0 0H640V190H0Z M0 18Q0 7 32 7H608Q626 7 626 25V156Q626 175 605 175H34Q12 175 12 155V33Q12 18 0 18Z"/>
-  </clipPath>
-</defs>
-<use href="#cover-substrate"/>
-<g clip-path="url(#cover-rim)">
-  <rect width="640" height="190" fill="#E8F1D9"/>
-  <use href="#cover-substrate" transform="translate(34 14) scale(.96 .94)"/>
-  <rect width="640" height="190" fill="#EAF5FF" opacity=".24"/>
-</g>
-</svg>
-<div class="eyebrow">月册</div>
-<div class="row"><h1 id="month-title"></h1><div class="month-nav"><button id="prev" aria-label="上个月">‹</button><button id="next" aria-label="下个月">›</button></div></div>
-<p class="local" id="month-count"></p>
-<div class="actions"><button class="primary" id="new" disabled>＋ 记一条</button><button id="wander" disabled>随便翻翻</button></div>
+<section class="month" aria-labelledby="month-title">
+<div class="row"><h1 id="month-title"><span id="month-name"></span><span id="month-year"></span></h1><div class="month-nav"><button id="prev" aria-label="上个月">‹</button><button id="next" aria-label="下个月">›</button></div></div>
 </section>
 <div id="status" class="notice" role="status" hidden></div>
 <section aria-labelledby="album-title">
-<div class="section-head"><h2 id="album-title">我的回忆</h2><button id="toggle-samples">看样例</button></div>
+<div class="section-head"><h2 id="album-title">我的回忆</h2><p class="muted" id="month-count"></p><button id="toggle-samples">看样例</button></div>
 <div class="album" id="album"></div>
 </section>
 <footer>回忆保存在当前浏览器。换设备或清理浏览器数据前，请导出备份。</footer>
 </main>
+<nav class="dock" id="dock" aria-label="月册操作">
+<canvas id="dock-lens" aria-hidden="true"></canvas>
+<button type="button" id="new" disabled><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>记一条</button>
+<button type="button" id="wander" disabled><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h2c3 0 5 8 8 8h2m-2-2 2 2-2 2M2 12h2c.8 0 1.5-.6 2.2-1.5M10 5.4c.6-.8 1.3-1.4 2-1.4h2m-2-2 2 2-2 2"/></svg>随便翻翻</button>
+</nav>
 <dialog id="detail" aria-labelledby="detail-title">
-<div class="row dialog-head"><h2 id="detail-title"></h2><button class="close" data-close aria-label="关闭">×</button></div>
+<div class="row dialog-head"><h2 id="detail-title"></h2><button class="close" data-close autofocus aria-label="关闭">×</button></div>
 <div class="detail-image" id="detail-image"></div>
 <p class="meta" id="detail-place"></p>
 <p class="detail-copy" id="detail-text"></p>
 <div class="actions"><button id="edit">编辑</button><button id="again">再翻一条</button></div>
 </dialog>
 <dialog id="editor" aria-labelledby="editor-title">
-<div class="row dialog-head"><h2 id="editor-title"></h2><button class="close" data-close aria-label="关闭">×</button></div>
+<div class="row dialog-head"><h2 id="editor-title"></h2><button class="close" data-close autofocus aria-label="关闭">×</button></div>
 <form id="entry-form">
 <label for="date">日期</label><input id="date" type="date" required min="0001-01-01" max="9999-12-31">
 <label for="place">地点（选填）</label><input id="place" maxlength="100">
@@ -168,7 +137,7 @@ textarea{min-height:100px;resize:vertical}
 </form>
 </dialog>
 <dialog id="backup-dialog" aria-labelledby="backup-title">
-<div class="row dialog-head"><h2 id="backup-title">本地备份</h2><button class="close" data-close aria-label="关闭">×</button></div>
+<div class="row dialog-head"><h2 id="backup-title">本地备份</h2><button class="close" data-close autofocus aria-label="关闭">×</button></div>
 <div class="stack">
 <p>导出包含全部真实回忆、地点和压缩后的照片。备份文件可直接读取，请自行保管。</p>
 <p class="muted">恢复会合并记录。相同记录会跳过，同一记录的不同版本会保留两份。</p>
@@ -256,6 +225,7 @@ function art(kind) {
   canvas.setAttribute('role', 'img');
   canvas.setAttribute('aria-label', {food:'绘制样例：一碗汤面',night:'绘制样例：模糊的夜灯',walk:'绘制样例：河堤小路'}[kind]);
   const ctx = canvas.getContext('2d');
+  if (!ctx) return '';
   let seed = 43;
   const rnd = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
   function ellipse(x,y,rx,ry,fill) {
@@ -342,34 +312,147 @@ function art(kind) {
   }
   return canvas;
 }
-function media(entry, placeholder = false) {
+function media(entry) {
   if (demo && entry.id !== 'note') return art(entry.id);
-  if (entry.photo) {
-    const image = new Image();
-    image.src = entry.photo;
-    image.alt = '回忆照片';
-    return image;
-  }
-  if (!placeholder) return '';
-  const note = document.createElement('span');
-  note.className = 'paper-note';
-  note.textContent = '“';
-  note.setAttribute('aria-hidden', 'true');
-  return note;
+  if (!entry.photo) return '';
+  const image = new Image();
+  image.src = entry.photo;
+  image.alt = '回忆照片';
+  return image;
 }
+const dock = $('dock');
+const lens = $('dock-lens');
+const visiblePhotos = new Set();
+let optics, photoObserver, paintPending = false;
+
+function scheduleDockPaint() {
+  if (!optics || paintPending) return;
+  paintPending = true;
+  requestAnimationFrame(paintDock);
+}
+
+function resetDockPhotos() {
+  photoObserver?.disconnect();
+  visiblePhotos.clear();
+  dock.classList.toggle('ready', false);
+  scheduleDockPaint();
+}
+
+function observeDockPhoto(photo) {
+  if (!photoObserver) return;
+  photoObserver.observe(photo);
+  if (photo.tagName === 'IMG') {
+    photo.addEventListener('load', scheduleDockPaint, {once:true});
+    photo.addEventListener('error', scheduleDockPaint, {once:true});
+  }
+}
+
+function paintDock() {
+  paintPending = false;
+  const bounds = dock.getBoundingClientRect();
+  const scale = Math.min(window.devicePixelRatio || 1, 2);
+  const width = Math.round(bounds.width * scale);
+  const height = Math.round(bounds.height * scale);
+  let painted = false;
+  try {
+    if (width && height && !optics.isContextLost?.()) {
+      if (lens.width !== width) lens.width = width;
+      if (lens.height !== height) lens.height = height;
+      optics.setTransform(width / bounds.width, 0, 0, height / bounds.height, 0, 0);
+      optics.clearRect(0, 0, bounds.width, bounds.height);
+      for (const photo of visiblePhotos) {
+        if (photo.isConnected) painted = refractPhoto(photo, bounds, height) || painted;
+      }
+    }
+  } catch {
+    // Keep the solid paper backing if the drawing surface fails.
+    painted = false;
+  }
+  dock.classList.toggle('ready', painted);
+}
+
+function refractPhoto(photo, bounds, rows) {
+  const rect = photo.getBoundingClientRect();
+  if (rect.bottom <= bounds.top || rect.top >= bounds.bottom ||
+      rect.right <= bounds.left || rect.left >= bounds.right || !rect.width || !rect.height) return false;
+  const isImage = photo.tagName === 'IMG';
+  if (isImage && (!photo.complete || !photo.currentSrc.startsWith('data:image/jpeg;base64,'))) return false;
+  const sourceWidth = isImage ? photo.naturalWidth : photo.width;
+  const sourceHeight = isImage ? photo.naturalHeight : photo.height;
+  if (!sourceWidth || !sourceHeight) return false;
+
+  const left = rect.left - bounds.left;
+  const top = rect.top - bounds.top;
+  const row = bounds.height / rows;
+  const sourceScale = sourceHeight / rect.height;
+  const slice = Math.min(sourceHeight, row * sourceScale);
+  const first = Math.max(0, Math.floor(top / row));
+  const last = Math.min(rows, Math.ceil((rect.bottom - bounds.top) / row));
+  optics.save();
+  try {
+    optics.beginPath();
+    optics.roundRect(left, top, rect.width, rect.height, 3);
+    optics.clip();
+    // Sample at the photo's current screen position, bending only the two edge bands.
+    for (let i = first; i < last; i++) {
+      const y = i * row;
+      const center = y + row / 2;
+      const upper = center < bounds.height / 2;
+      const edge = upper ? center : bounds.height - center;
+      const shift = edge < 15 ? 2.7 * Math.sin(Math.PI * edge / 15) ** 2 : 0;
+      const sample = (y - top + (upper ? shift : -shift)) * sourceScale;
+      const sourceY = Math.min(sourceHeight - slice, Math.max(0, sample));
+      optics.drawImage(photo, 0, sourceY, sourceWidth, slice, left, y, rect.width, row);
+    }
+  } finally {
+    optics.restore();
+  }
+  return true;
+}
+
+function setupDock() {
+  if (typeof IntersectionObserver !== 'function' || typeof requestAnimationFrame !== 'function') return;
+  try {
+    const context = lens.getContext('2d');
+    if (typeof context?.roundRect !== 'function') return;
+    photoObserver = new IntersectionObserver(entries => {
+      for (const {target, isIntersecting} of entries) {
+        if (isIntersecting && target.isConnected) visiblePhotos.add(target);
+        else visiblePhotos.delete(target);
+      }
+      scheduleDockPaint();
+    });
+    optics = context;
+  } catch {
+    return;
+  }
+  window.addEventListener('scroll', scheduleDockPaint, {passive:true});
+  window.addEventListener('resize', scheduleDockPaint);
+  lens.addEventListener('contextlost', () => dock.classList.toggle('ready', false));
+  lens.addEventListener('contextrestored', scheduleDockPaint);
+  if (typeof ResizeObserver === 'function') {
+    const resize = new ResizeObserver(scheduleDockPaint);
+    resize.observe($('album'));
+    resize.observe(dock);
+  }
+}
+
+const monthNames = ['一','二','三','四','五','六','七','八','九','十','十一','十二'];
 function render() {
   if (!demo) {
     try { sessionStorage.setItem('daydrift-month',month); } catch {}
   }
   const list = demo ? samples : records;
   const entries = list.filter(entry => entry.date.startsWith(month+'-')).sort((a,b) => b.date.localeCompare(a.date));
-  $('month-title').textContent = month.replace('-', ' / ');
+  $('month-name').textContent = monthNames[Number(month.slice(5)) - 1] + '月';
+  $('month-year').textContent = month.slice(0,4);
   $('month-count').textContent = demo ? entries.length + ' 条绘制样例 · 独立预览' : entries.length + ' 条回忆 · 仅此浏览器';
   $('album-title').textContent = demo ? '样例月册' : '我的回忆';
   $('toggle-samples').textContent = demo ? '回到我的月册' : '看样例';
   $('prev').disabled = month === '0001-01';
   $('next').disabled = month === '9999-12';
   $('wander').disabled = !demo && !database;
+  resetDockPhotos();
   $('album').replaceChildren();
   if (!entries.length) {
     const empty = document.createElement('p');
@@ -380,18 +463,37 @@ function render() {
   for (const entry of entries) {
     const card = document.createElement('button');
     card.className = 'card';
+    const photo = media(entry);
+    if (photo) {
+      photo.className = 'photo';
+      card.append(photo);
+    } else {
+      card.className += ' card--text';
+    }
     const copy = document.createElement('span');
     copy.className = 'card-copy';
-    const meta = document.createElement('span');
-    meta.className = 'meta';
-    meta.textContent = Number(entry.date.slice(8)) + ' 日' + (demo ? ' · 样例' : '') + (entry.place ? ' · '+entry.place : '');
+    const day = document.createElement('time');
+    day.dateTime = entry.date;
+    day.className = 'muted';
+    day.textContent = entry.date.slice(8) + ' 日';
+    const words = document.createElement('span');
     const caption = document.createElement('span');
     caption.className = 'caption';
-    caption.textContent = entry.title || entry.text.trimStart().split('\n')[0] || '照片';
-    copy.append(meta, caption);
-    card.append(media(entry, true), copy);
+    const firstLine = entry.text.trimStart().split('\n')[0];
+    caption.textContent = entry.title || firstLine || '照片';
+    words.append(caption);
+    const subtitle = [entry.place, entry.title && firstLine].filter(Boolean).join(' · ');
+    if (subtitle) {
+      const meta = document.createElement('span');
+      meta.className = 'meta';
+      meta.textContent = subtitle;
+      words.append(meta);
+    }
+    copy.append(day, words);
+    card.append(copy);
     card.onclick = () => showDetail(entry);
     $('album').append(card);
+    if (photo) observeDockPhoto(photo);
   }
 }
 function stepMonth(delta) {
@@ -545,6 +647,7 @@ $('entry-form').onsubmit = async event => {
     month = entry.date.slice(0,7);
     $('editor').close();
     render();
+    if (document.activeElement === document.body) $('new').focus({preventScroll:true});
     message('status','已保存到本机。');
     showDetail(entry);
   } catch (error) {
@@ -678,6 +781,7 @@ async function initialize() {
     message('status','此浏览器未能打开本地存储。请用支持本地 HTML 和 IndexedDB 的浏览器打开。',true);
   }
 }
+setupDock();
 initialize();
 </script>
 </body>
