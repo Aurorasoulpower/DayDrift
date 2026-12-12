@@ -28,3 +28,7 @@ Android 原生安装包、系统照片选择器集成、原生本地存储和备
 - [验收与发布](docs/release/checklist.md)
 - [素材与软著准备](docs/legal/provenance.md)
 - [复跑测试](tests/README.md) · [更新记录](CHANGELOG.md)
+
+## Android 内测
+
+Android 安装包工程与构建、权限和测试说明见 [android/README.md](android/README.md)。APK 与签名材料不入仓。本地浏览器版本与 Android 版本不自动同步，可用 JSON 备份迁移。

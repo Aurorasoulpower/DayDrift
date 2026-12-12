@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">浮日</string>
+    <color name="paper">#F8F5EE</color>
+    <color name="icon_background">#DCE8E2</color>
+    <style name="AppTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/paper</item>
+        <item name="android:statusBarColor">@color/paper</item>
+        <item name="android:navigationBarColor">@color/paper</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:colorAccent">#416C6C</item>
+    </style>
+    <style name="LaunchTheme" parent="@style/AppTheme">
+        <item name="android:windowBackground">@drawable/launch_background</item>
+    </style>
+</resources>

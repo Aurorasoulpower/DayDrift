@@ -1,0 +1,1027 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#f8f7f0">
+<title>浮日 Daydrift</title>
+<style>
+:root{color-scheme:light;--paper:#f8f7f0;--ink:#24302b;--muted:#52625b;--line:#d7dfd7;--green:#235943;--tint:#dceee2;--blue:#e0eef4;--bottom:env(safe-area-inset-bottom,0px);--serif:"Noto Serif CJK SC","Songti SC","SimSun",serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-padding-bottom:calc(155px + var(--bottom))}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 system-ui,sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+button,.file{border:0;border-radius:22px;min-height:44px;padding:8px 15px;background:var(--tint);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+button:hover,.file:hover{box-shadow:inset 0 0 0 100px #234c3510}
+button:active{transform:scale(.98)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible,.file:focus-within{outline:2px solid #326f94;outline-offset:3px}
+.primary{background:var(--green);color:white}
+.quiet{background:transparent;color:var(--green)}
+.danger{background:#f6e4df;color:#842f27}
+.icon{width:22px;height:22px;flex:none}
+.shell{max-width:660px;margin:auto;padding:calc(12px + env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) calc(158px + var(--bottom)) max(20px,env(safe-area-inset-left))}
+header,.row,.actions{display:flex;align-items:center;gap:8px}
+header,.spread{justify-content:space-between}
+.actions,.wrap{flex-wrap:wrap}
+header{min-height:55px;border-bottom:1px solid var(--line);margin-bottom:22px}
+.brand{font:700 24px var(--serif);letter-spacing:.16em}
+.brand small{margin-left:8px;font:500 10px system-ui;letter-spacing:.14em;color:var(--muted)}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{overflow-wrap:anywhere}
+h1{font:600 clamp(30px,8vw,42px)/1.23 var(--serif)}
+h2{font:600 24px/1.35 var(--serif)}
+h3{font:600 19px/1.4 var(--serif)}
+.muted,.meta{color:var(--muted);font-size:13px}
+.month{background:linear-gradient(115deg,#e5eee2,#e9f1f2);border:1px solid #dae6dc;border-radius:22px;padding:18px;margin-bottom:18px}
+.month-controls button{padding:0;width:44px;background:#ffffff70;font-size:21px}
+.section{margin:22px 0 12px}
+.empty{border:1px dashed #c2cfc6;border-radius:18px;padding:22px 17px;margin-top:15px}
+.empty p+p,.empty p+button{margin-top:8px}
+.list{display:grid;gap:10px;margin-top:12px}
+.card{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;text-align:left;justify-content:stretch;gap:12px;padding:11px 12px;background:#fff9;border:1px solid var(--line);border-radius:16px}
+.card img,.card canvas{width:68px;height:68px;object-fit:cover;border-radius:9px}
+.copy{min-width:0;overflow:hidden}
+.copy p{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.day{font:600 21px var(--serif);min-width:29px;text-align:center;color:var(--green)}
+.nav-wrap{position:fixed;bottom:0;left:0;right:0;background:#f3f6efeb;backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:4px env(safe-area-inset-right) calc(5px + var(--bottom)) env(safe-area-inset-left)}
+nav{max-width:660px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr)}
+nav button{background:none;flex-direction:column;gap:1px;padding:3px 0;font-size:12px;border-radius:12px}
+.indicator{width:58px;height:30px;display:grid;place-items:center;border-radius:18px}
+nav [aria-current=page] .indicator{background:#cee8d8;color:#1b503a}
+nav [aria-current=page]{font-weight:700}
+.fab{position:fixed;right:max(calc((100vw - 660px)/2 + 20px),20px,env(safe-area-inset-right));bottom:calc(76px + var(--bottom));min-height:54px;border-radius:17px;background:#cde9db;color:#164b35;box-shadow:0 4px 12px #233a2824;font-weight:650}
+dialog{width:min(100% - 24px,540px);max-height:calc(100% - 24px - env(safe-area-inset-top) - var(--bottom));overflow:auto;border:1px solid var(--line);border-radius:23px;padding:19px;background:#fcfbf5;color:var(--ink);box-shadow:0 12px 40px #22372c25}
+dialog::backdrop{background:#1e30284f}
+dialog[open]{animation:appear .15s ease-out}
+@keyframes appear{from{opacity:.6;transform:translateY(5px)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}button:active{transform:none}}
+.dialog-head{margin-bottom:13px}
+.dialog-head button{flex:none}
+.detail-media img,.detail-media canvas,#photo-preview{display:block;max-width:100%;max-height:48vh;object-fit:contain;border-radius:12px;margin:10px auto}
+.words{white-space:pre-wrap;overflow-wrap:anywhere;margin:13px 0}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 14px}
+.tags span{background:var(--blue);border-radius:12px;padding:2px 8px;overflow-wrap:anywhere;max-width:100%}
+label.field{display:grid;gap:4px;margin:11px 0}
+input:not([type=checkbox]):not([type=file]),textarea{width:100%;min-width:0;min-height:46px;border:1px solid #abbdb1;border-radius:10px;background:#fffefa;padding:8px 11px;font-size:16px}
+textarea{resize:vertical;min-height:108px}
+.file{position:relative;overflow:hidden}
+.file input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.file:has(:disabled){opacity:.5;cursor:default}
+.status{margin:8px 0;color:var(--green);overflow-wrap:anywhere}
+.status.error{color:#842f27}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}
+.stats div{padding:12px;background:var(--tint);border-radius:13px}
+.stats div+div{background:var(--blue)}
+.stats strong{font:600 28px var(--serif);display:block}
+.heatmap{display:grid;grid-template-rows:repeat(7,auto);grid-auto-flow:column;grid-template-columns:repeat(14,minmax(0,1fr));gap:3px;margin:9px 0}
+.heatmap button{aspect-ratio:1;min-height:0;padding:0;border-radius:3px;background:#e6eae3}
+.heatmap button[data-level="1"]{background:#a7ceae}
+.heatmap button[data-level="2"]{background:#6ba881}
+.heatmap button[data-level="3"]{background:#347352}
+.heatmap button[aria-pressed=true]{outline:2px solid #285172;outline-offset:1px}
+.check{display:flex;gap:10px;align-items:center;min-height:45px;overflow-wrap:anywhere}
+.check input{width:20px;height:20px;accent-color:var(--green);flex:none}
+</style>
+</head>
+<body>
+<div class="shell">
+<header><div class="brand">浮日<small>DAYDRIFT</small></div><button id="samples" class="quiet">看样例</button></header>
+<p id="status" class="status" role="status" hidden></p>
+<main id="main"></main>
+</div>
+<button id="new" class="fab" disabled>＋ 新建</button>
+<div class="nav-wrap"><nav aria-label="底部导航"></nav></div>
+
+<dialog id="detail" aria-labelledby="detail-title">
+<div class="row spread dialog-head"><h2 id="detail-title"></h2><button data-close class="quiet">关闭</button></div>
+<p id="detail-meta" class="meta"></p><div id="detail-media" class="detail-media"></div>
+<p id="detail-words" class="words"></p><div id="detail-tags" class="tags"></div>
+<div class="actions" id="detail-actions">
+<button id="edit">编辑</button><button id="membership">加入或移出合集</button><button id="delete-entry" class="danger">删除</button>
+</div><button id="again" class="quiet">再看一条</button>
+<p id="detail-status" class="status" role="status" hidden></p>
+</dialog>
+
+<dialog id="editor" aria-labelledby="editor-title">
+<div class="row spread dialog-head"><h2 id="editor-title"></h2><button data-close class="quiet">取消</button></div>
+<form id="entry-form">
+<label class="field">日期<input id="date" type="date" required></label>
+<label class="field">标题<input id="title" maxlength="100" placeholder="可留空"></label>
+<label class="field">正文<textarea id="words" maxlength="4000" placeholder="写下一点今天"></textarea></label>
+<label class="field">地点<input id="place" maxlength="100"></label>
+<label class="field">标签<input id="tags" maxlength="320" placeholder="用逗号分隔，最多 12 个"></label>
+<div class="actions"><label class="file">选择照片<input id="photo" aria-label="选择照片" type="file" accept="image/*"></label><button type="button" id="remove-photo" class="quiet">移除照片</button></div>
+<img id="photo-preview" alt="所选照片预览" hidden>
+<p id="form-error" class="status" role="status" hidden></p>
+<button id="save" class="primary">保存记录</button>
+</form>
+</dialog>
+
+<dialog id="collection-form" aria-labelledby="collection-title">
+<div class="row spread dialog-head"><h2 id="collection-title"></h2><button data-close class="quiet">取消</button></div>
+<form id="name-form"><label class="field">合集名称<input id="collection-name" maxlength="80" required></label><p id="collection-status" class="status" role="status" hidden></p><button class="primary">保存合集</button></form>
+</dialog>
+
+<dialog id="picker" aria-labelledby="picker-title">
+<div class="row spread dialog-head"><h2 id="picker-title"></h2><button data-close class="quiet">取消</button></div>
+<form id="picker-form"><div id="options"></div><p id="picker-status" class="status" role="status" hidden></p><button id="save-picker" class="primary">保存选择</button></form>
+</dialog>
+
+<dialog id="confirm" aria-labelledby="confirm-title">
+<h2 id="confirm-title"></h2><p id="confirm-copy" class="words"></p><p id="confirm-status" class="status" role="status" hidden></p>
+<div class="actions"><button data-close>取消</button><button id="confirm-delete" class="danger">确认删除</button></div>
+</dialog>
+
+<dialog id="backup" aria-labelledby="backup-title">
+<div class="row spread dialog-head"><h2 id="backup-title">备份与还原</h2><button data-close class="quiet">关闭</button></div>
+<p class="words">导出记录、应用内照片和合集。导入会合并记录，同一记录的不同版本会另存。</p>
+<div class="actions"><button id="export" class="primary">导出 JSON</button><label class="file">导入 JSON<input id="restore" aria-label="导入 JSON" type="file" accept=".json,application/json"></label></div>
+<p id="backup-status" class="status" role="status" hidden></p>
+</dialog>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const PHOTO_LIMIT = 700000;
+const INPUT_LIMIT = 25 * 1024 * 1024;
+const STORAGE_LIMIT = 48 * 1024 * 1024;
+const RECORD_LIMIT = 2000;
+const dateLabel = date => date.slice(0, 4) + '年' + Number(date.slice(5, 7)) + '月' + Number(date.slice(8)) + '日';
+function today() {
+  const now = new Date();
+  return [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((part, i) => String(part).padStart(i ? 2 : 4, '0')).join('-');
+}
+const sampleMonth = today().slice(0, 7);
+
+const samples = [
+  { id:'food', date:sampleMonth+'-26', place:'厨房', text:'加了两个鸡蛋的晚饭。汤还热，窗外已经暗下来了。', title:'一碗热汤面' },
+  { id:'night', date:sampleMonth+'-21', place:'回家的路上', text:'隔着车窗拍的。灯都糊成一团，看起来倒比当时安静。', title:'窗外的夜灯' },
+  { id:'walk', date:sampleMonth+'-13', place:'河堤', text:'沿河绕了一小圈。风起的时候，草一起倒向水边。', title:'傍晚去散步' },
+  { id:'note', date:sampleMonth+'-04', place:'', text:'今天把窗打开了一整天。', title:'今天开着窗' }
+];
+
+function art(kind) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 480;
+  canvas.height = 316;
+  canvas.setAttribute('role', 'img');
+  canvas.setAttribute('aria-label', {food:'绘制样例：一碗汤面',night:'绘制样例：模糊的夜灯',walk:'绘制样例：河堤小路'}[kind]);
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return '';
+  let seed = 43;
+  const rnd = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+  function ellipse(x,y,rx,ry,fill) {
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);
+    ctx.fill();
+  }
+  function shape(color, points) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    points.forEach(([x,y]) => ctx.lineTo(x,y));
+    ctx.fill();
+  }
+  const sky = ctx.createLinearGradient(0,0,480,316);
+  const colors = {food:['#bca280','#675145'],night:['#3c5360','#151f29'],walk:['#cddfe0','#79918a']}[kind];
+  sky.addColorStop(0, colors[0]);
+  sky.addColorStop(1, colors[1]);
+  ctx.fillStyle = sky;
+  ctx.fillRect(0,0,480,316);
+  if (kind === 'food') {
+    shape('#aab6a2', [[0,200],[159,111],[273,316],[0,316]]);
+    ctx.filter = 'blur(9px)';
+    ellipse(245,178,159,127,'#483a3180');
+    ctx.filter = 'none';
+    ellipse(232,151,145,124,'#e5e0ca');
+    ellipse(232,150,126,106,'#777960');
+    ellipse(232,151,117,98,'#9c673d');
+    for (let i=0;i<86;i++) {
+      const x = 232+(rnd()-.5)*167, y = 150+(rnd()-.5)*138;
+      ctx.strokeStyle = i%4 ? '#d7aa68' : '#e9c588';
+      ctx.lineWidth = 2+rnd()*3;
+      ctx.beginPath();
+      ctx.moveTo(x,y);
+      ctx.bezierCurveTo(x-20,y-25,x+36,y-22,x+13,y+12);
+      ctx.stroke();
+    }
+    for (const [x,y] of [[196,116],[239,183]]) {
+      ellipse(x,y,38,28,'#eadcb4');
+      ellipse(x+5,y+2,16,15,'#d99636');
+    }
+    for (let i=0;i<40;i++) ellipse(180+rnd()*124,98+rnd()*106,2+rnd()*4,1+rnd()*3,i%2?'#4d6138':'#70834b');
+    shape('#4c392d',[[349,20],[355,16],[428,292],[421,294]]);
+    shape('#68503b',[[371,13],[377,11],[440,286],[434,287]]);
+  } else if (kind === 'night') {
+    ctx.filter='blur(7px)';
+    for(let i=0;i<24;i++){
+      const x=i*22, y=95+rnd()*98;
+      shape(i%3?'#223236':'#35484c',[[x,y],[x+25,y],[x+30,242],[x,242]]);
+    }
+    shape('#222b33',[[0,252],[226,200],[480,220],[480,316],[0,316]]);
+    for(let i=0;i<56;i++){
+      const x=rnd()*480,y=116+rnd()*127, size=2+rnd()*9;
+      ellipse(x,y,size,size,['#fbd295','#d7ded2','#af735d','#7db1ae'][i%4]);
+      if(i%4===0) ellipse(x,y+68,size*2,size/2,'#c49d776b');
+    }
+    ctx.filter='none';
+    shape('#283740b0',[[0,0],[42,0],[91,316],[0,316]]);
+  } else {
+    ellipse(374,65,34,34,'#f5e5bf99');
+    shape('#96aba0',[[0,155],[88,86],[166,133],[248,97],[364,148],[480,110],[480,220],[0,220]]);
+    shape('#77968b',[[0,168],[114,144],[203,169],[340,132],[480,157],[480,220],[0,220]]);
+    shape('#8daeb0',[[0,178],[480,164],[480,316],[0,316]]);
+    for(let i=0;i<125;i++) {
+      const y=176+rnd()*130,x=rnd()*480;
+      ctx.fillStyle=i%2?'#d5dcc37a':'#65888c72';
+      ctx.fillRect(x,y,4+rnd()*38,1+rnd()*1.5);
+    }
+    shape('#758569',[[0,219],[106,191],[212,194],[343,236],[480,257],[480,316],[0,316]]);
+    shape('#c1b294',[[0,260],[148,217],[208,203],[260,212],[177,228],[73,316],[0,316]]);
+    for(let i=0;i<190;i++){
+      const x=rnd()*480,y=245+rnd()*71;
+      if(x<78&&(y<265||x>42)) continue;
+      ctx.strokeStyle=['#596d51','#9a9d71','#c0b585'][i%3];
+      ctx.beginPath();
+      ctx.moveTo(x,y);
+      ctx.lineTo(x+6-rnd()*13,y-3-rnd()*21);
+      ctx.stroke();
+    }
+  }
+  for(let i=0;i<9500;i++){
+    ctx.fillStyle=i%2?'#fff4d217':'#1e302514';
+    ctx.fillRect(rnd()*480,rnd()*316,1.5,1.5);
+  }
+  return canvas;
+}
+function loadImage(src) {
+  const image = new Image();
+  image.src = src;
+  return image.decode().then(() => image);
+}
+async function compress(file) {
+  if (!file.size || file.size > INPUT_LIMIT) throw Error('请选择不超过 25 MiB 的照片。');
+  const url = URL.createObjectURL(file);
+  try {
+    const image = await loadImage(url).catch(() => { throw Error('浏览器无法读取这张照片，请试试 JPEG、PNG 或 WebP。'); });
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d', {alpha:false});
+    let scale = Math.min(1, 1600 / Math.max(image.naturalWidth, image.naturalHeight));
+    for (let attempt = 0; attempt < 5; attempt++) {
+      canvas.width = Math.max(1, Math.round(image.naturalWidth*scale));
+      canvas.height = Math.max(1, Math.round(image.naturalHeight*scale));
+      ctx.fillStyle = '#F2EFE8';
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.drawImage(image,0,0,canvas.width,canvas.height);
+      for (const quality of [.84,.7,.56]) {
+        const encoded = canvas.toDataURL('image/jpeg', quality);
+        if (encoded.startsWith('data:image/jpeg;base64,') && encoded.length <= PHOTO_LIMIT) return encoded;
+      }
+      scale *= .72;
+    }
+    throw Error('这张照片压缩后仍太大，请选择较小的照片。');
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+const newId = () => [...crypto.getRandomValues(new Uint8Array(16))].map(n => n.toString(16).padStart(2,'0')).join('');
+function validDate(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value) || value.startsWith('0000')) return false;
+  const parsed = new Date(value+'T00:00:00Z');
+  return Number.isFinite(+parsed) && parsed.toISOString().slice(0,10) === value;
+}
+
+const COLLECTION_LIMIT = 500;
+const TAG_LIMIT = 12;
+const TAG_LENGTH = 24;
+const icons = {
+  album:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 15l5-5 4 4 3-3 6 6"/>',
+  search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/>',
+  collections:'<path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  profile:'<circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 5 0 0 1 14 0v2"/>'
+};
+const tabs = {album:'月册',search:'搜索',collections:'合集',profile:'我'};
+let db, records = [], collections = [];
+let page = 'album', month = sampleMonth, collectionId, detail, editing, draftPhoto, queryText = '';
+let confirmAction, pickerContext, namingId, busy = false, nativeBackupPending = false;
+const modalStack = [];
+const rounds = {album:{seen:new Set()},samples:{seen:new Set()}};
+const sorted = list => [...list].sort((a,b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
+const titleOf = entry => entry.title || entry.text.trim().split(/\s*\n/)[0].slice(0,40) || '照片记录';
+const tagsOf = entry => entry.tags || [];
+const sizeOf = value => new Blob([JSON.stringify(value)]).size;
+const envelope = ({entries,groups}) => ({format:'Daydrift',version:1,entries,collections:groups});
+
+function node(tag, className, text) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (text !== undefined) element.textContent = text;
+  return element;
+}
+function button(text, action, className) {
+  const element = node('button',className,text);
+  element.onclick = action;
+  return element;
+}
+function status(id, text = '', error = false) {
+  const element = $(id);
+  element.textContent = text;
+  element.hidden = !text;
+  element.classList.toggle('error',error);
+}
+function openDatabase() {
+  return new Promise((resolve,reject) => {
+    const request = indexedDB.open('daydrift-v01',2);
+    request.onupgradeneeded = () => {
+      if (!request.result.objectStoreNames.contains('entries')) request.result.createObjectStore('entries',{keyPath:'id'});
+      request.result.createObjectStore('collections',{keyPath:'id'});
+    };
+    request.onsuccess = () => {
+      request.result.onversionchange = () => request.result.close();
+      resolve(request.result);
+    };
+    request.onerror = request.onblocked = () => reject(Error('无法打开本地存储。请关闭其他浮日页面后重试。'));
+  });
+}
+// Read and apply changes atomically across both stores, including membership cleanup.
+function storage(update) {
+  return new Promise((resolve,reject) => {
+    const transaction = db.transaction(['entries','collections'],update ? 'readwrite' : 'readonly');
+    const stores = [transaction.objectStore('entries'),transaction.objectStore('collections')];
+    const [entryRead,groupRead] = stores.map(store => store.getAll());
+    let result, failure;
+    groupRead.onsuccess = () => {
+      try {
+        const before = {entries:entryRead.result,groups:groupRead.result};
+        result = update ? update(before) : before;
+        if (!update) return;
+        if (result.entries.length > RECORD_LIMIT || result.groups.length > COLLECTION_LIMIT || sizeOf(envelope(result)) > STORAGE_LIMIT) {
+          throw Error('已达到浮日的本地容量上限。');
+        }
+        for (const [index,key] of ['entries','groups'].entries()) {
+          const old = new Map(before[key].map(item => [item.id,item]));
+          for (const item of result[key]) {
+            if (item !== old.get(item.id)) stores[index].put(item);
+            old.delete(item.id);
+          }
+          for (const id of old.keys()) stores[index].delete(id);
+        }
+      } catch (error) {
+        failure = error;
+        transaction.abort();
+      }
+    };
+    transaction.oncomplete = () => resolve(result);
+    transaction.onabort = () => reject(failure || Error('本地存储操作失败，请检查可用空间后重试。'));
+  });
+}
+async function refresh(update) {
+  const result = await storage(update);
+  records = result.entries;
+  collections = result.groups;
+  return result;
+}
+function showModal(id) {
+  const dialog = $(id);
+  dialog.showModal();
+  modalStack.push(dialog);
+}
+function closeModal() {
+  modalStack.pop()?.close();
+}
+document.querySelectorAll('dialog').forEach(dialog => {
+  dialog.querySelector('[data-close]').onclick = () => { if (!busy) closeModal(); };
+  dialog.oncancel = event => {
+    event.preventDefault();
+    if (!busy && modalStack.at(-1) === dialog) closeModal();
+  };
+});
+function setBusy(value) {
+  busy = value;
+  modalStack.at(-1)?.querySelectorAll('button,input,textarea').forEach(element => {
+    if (value) {
+      if (!element.disabled) {
+        element.dataset.pending = '';
+        element.disabled = true;
+      }
+    } else if ('pending' in element.dataset) {
+      element.disabled = false;
+      delete element.dataset.pending;
+    }
+  });
+}
+async function perform(messageId, task) {
+  if (busy) return;
+  status(messageId);
+  setBusy(true);
+  try {
+    const finish = await task();
+    setBusy(false);
+    finish?.();
+  } catch (error) {
+    setBusy(false);
+    status(messageId,error.message,true);
+  }
+}
+window.onDaydriftBack = () => {
+  if (modalStack.length) {
+    if (!busy) closeModal();
+    return true;
+  }
+  if (page === 'collections' && collectionId) {
+    navigate('collections');
+    return true;
+  }
+  if (page !== 'album') {
+    navigate('album');
+    return true;
+  }
+  return false;
+};
+function navigate(next, id) {
+  page = next;
+  collectionId = id;
+  status('status');
+  render();
+  window.scrollTo(0,0);
+}
+for (const [key,label] of Object.entries(tabs)) {
+  const tab = button('',() => navigate(key));
+  tab.dataset.tab = key;
+  const indicator = node('span','indicator');
+  indicator.innerHTML = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[key]+'</svg>';
+  tab.append(indicator,node('span','',label));
+  document.querySelector('nav').append(tab);
+}
+$('samples').onclick = () => navigate(page === 'samples' ? 'album' : 'samples');
+$('new').onclick = () => startEdit();
+function render() {
+  document.querySelectorAll('nav button').forEach(tab => {
+    if (tab.dataset.tab === page) tab.setAttribute('aria-current','page');
+    else tab.removeAttribute('aria-current');
+  });
+  $('samples').textContent = page === 'samples' ? '回到月册' : '看样例';
+  $('new').disabled = !db;
+  $('new').hidden = page === 'samples';
+  $('main').replaceChildren();
+  ({album:renderAlbum,samples:renderSamples,search:renderSearch,collections:renderCollections,profile:renderProfile})[page]($('main'));
+}
+function empty(text, subtext, action) {
+  const panel = node('div','empty');
+  panel.append(node('p','',text));
+  if (subtext) panel.append(node('p','muted',subtext));
+  if (action) panel.append(action);
+  return panel;
+}
+function media(entry, demo) {
+  if (demo && entry.id !== 'note') return art(entry.id);
+  if (!entry.photo) return null;
+  const image = node('img');
+  image.src = entry.photo;
+  image.alt = '记录照片';
+  image.loading = 'lazy';
+  return image;
+}
+function listOf(entries, demo = false) {
+  const list = node('div','list');
+  for (const entry of sorted(entries)) {
+    const card = button('',() => showDetail(entry,{demo}),'card');
+    const copy = node('div','copy');
+    copy.append(node('h3','',titleOf(entry)),node('p','meta',[dateLabel(entry.date),entry.place].filter(Boolean).join(' · ')));
+    card.append(node('span','day',entry.date.slice(-2)),copy);
+    const image = media(entry,demo);
+    if (image) card.append(image);
+    list.append(card);
+  }
+  return list;
+}
+function stepMonth(delta) {
+  const [year,number] = month.split('-').map(Number);
+  const index = year * 12 + number - 1 + delta;
+  if (index < 12 || index >= 120000) return;
+  month = String(Math.floor(index / 12)).padStart(4,'0')+'-'+String(index % 12 + 1).padStart(2,'0');
+  render();
+  $(delta < 0 ? 'prev' : 'next').focus();
+}
+function renderAlbum(main) {
+  const entries = records.filter(entry => entry.date.startsWith(month+'-'));
+  const [year,number] = month.split('-');
+  const banner = node('div','month row spread wrap');
+  const copy = node('div');
+  copy.append(node('p','muted',year+' 年'),node('h1','',Number(number)+' 月'));
+  const controls = node('div','row month-controls');
+  for (const [delta,label,id] of [[-1,'上个月','prev'],[1,'下个月','next']]) {
+    const control = button(delta < 0 ? '‹' : '›',() => stepMonth(delta));
+    control.id = id;
+    control.setAttribute('aria-label',label);
+    controls.append(control);
+  }
+  banner.append(copy,controls);
+  const heading = node('div','row spread wrap');
+  const wanderButton = button('随手翻一条',() => wander(false));
+  wanderButton.id = 'wander';
+  wanderButton.disabled = !records.length;
+  heading.append(node('p','muted',entries.length+' 条记录'),wanderButton);
+  main.append(banner,heading);
+  if (entries.length) main.append(listOf(entries));
+  else main.append(empty(records.length ? '这个月还没有记录' : '月册从第一条记录开始',
+    '写几句话，或为这一天选一张照片。',db ? button('记一条',() => startEdit(),'quiet') : null));
+}
+function renderSamples(main) {
+  const heading = node('div','row spread wrap');
+  heading.append(node('h1','','样例'),button('随手翻一条',() => wander(true)));
+  main.append(heading,node('p','muted','浮日的几页示例。'),listOf(samples,true));
+}
+function renderSearch(main) {
+  const label = node('label','field','搜索记录');
+  const input = node('input');
+  input.id = 'query';
+  input.type = 'search';
+  input.value = queryText;
+  input.placeholder = '标题、正文、地点或标签';
+  const results = node('div');
+  const update = () => {
+    queryText = input.value;
+    const query = queryText.trim().toLocaleLowerCase();
+    const found = query ? records.filter(entry => [entry.title,entry.text,entry.place,...tagsOf(entry)]
+      .some(value => value?.toLocaleLowerCase().includes(query))) : [];
+    results.replaceChildren(found.length ? listOf(found) : empty(query ? '没有匹配的记录' : '输入关键词查找记录'));
+  };
+  label.append(input);
+  input.addEventListener('input',update);
+  update();
+  main.append(node('h1','','搜索'),label,results);
+}
+function renderCollections(main) {
+  const group = collections.find(item => item.id === collectionId);
+  if (group) {
+    const entries = records.filter(entry => group.members.includes(entry.id));
+    main.append(button('‹ 所有合集',() => navigate('collections'),'quiet'),node('h1','',group.name));
+    const actions = node('div','section actions');
+    actions.append(button('管理收录',() => showPicker({groupId:group.id})),
+      button('重命名',() => showCollectionForm(group),'quiet'),
+      button('删除合集',() => askDelete({group}),'danger'));
+    main.append(actions,node('p','muted',entries.length+' 条记录'),
+      entries.length ? listOf(entries) : empty('合集还没有内容','用“管理收录”选择已保存的记录。'));
+    return;
+  }
+  const heading = node('div','row spread wrap');
+  heading.append(node('h1','','合集'));
+  if (db) heading.append(button('新建合集',() => showCollectionForm(),'primary'));
+  main.append(heading);
+  if (!collections.length) main.append(empty('还没有合集','把想一起翻看的记录收在这里。'));
+  else {
+    const list = node('div','list');
+    for (const item of [...collections].sort((a,b) => a.name.localeCompare(b.name,'zh-CN'))) {
+      const card = button('',() => navigate('collections',item.id),'card');
+      card.append(node('span','day','▤'),node('h3','',item.name),node('span','meta',item.members.length+' 条'));
+      list.append(card);
+    }
+    main.append(list);
+  }
+}
+function renderProfile(main) {
+  const photos = records.filter(entry => entry.photo).length;
+  const latest = sorted(records)[0];
+  const stats = node('div','stats');
+  for (const [number,label] of [[records.length,'记录'],[photos,'照片']]) {
+    const item = node('div');
+    item.append(node('strong','',number),node('span','meta',label));
+    stats.append(item);
+  }
+  const counts = new Map();
+  for (const entry of records) counts.set(entry.date,(counts.get(entry.date) || 0)+1);
+  const heat = node('div','heatmap');
+  heat.setAttribute('aria-label','最近 14 周日期热力图');
+  const readout = node('p','meta','');
+  readout.id = 'day-count';
+  readout.setAttribute('role','status');
+  const now = new Date(today()+'T12:00:00');
+  const start = new Date(now);
+  start.setDate(start.getDate() - (start.getDay()+6)%7 - 13*7);
+  let selected;
+  for (let offset = 0; offset < 98; offset++) {
+    const date = new Date(start);
+    date.setDate(start.getDate()+offset);
+    const key = [date.getFullYear(),date.getMonth()+1,date.getDate()].map((part,i) => String(part).padStart(i ? 2 : 4,'0')).join('-');
+    const count = counts.get(key) || 0;
+    const label = dateLabel(key)+' · '+count+' 条记录';
+    const cell = button('',() => {
+      selected?.setAttribute('aria-pressed','false');
+      selected = cell;
+      cell.setAttribute('aria-pressed','true');
+      readout.textContent = label;
+    });
+    cell.dataset.date = key;
+    cell.dataset.level = String(Math.min(count,3));
+    cell.title = label;
+    cell.setAttribute('aria-label',label);
+    cell.setAttribute('aria-pressed','false');
+    if (key === today()) cell.click();
+    heat.append(cell);
+  }
+  const backupButton = button('备份与还原',() => {
+    if (!nativeBackupPending) status('backup-status');
+    showModal('backup');
+  });
+  backupButton.id = 'open-backup';
+  backupButton.disabled = !db;
+  main.append(node('h1','','我'),stats,node('h2','','记录日历'),node('p','muted','近 14 周 · 点选日期查看条数'),
+    heat,readout,node('h2','section','最近活跃'),node('p','muted',latest ? dateLabel(latest.date) : '还没有记录'),
+    node('h2','section','本地数据'),backupButton);
+}
+
+function showDetail(entry, context = {}) {
+  detail = {id:entry.id,...context};
+  fillDetail(entry);
+  showModal('detail');
+}
+function fillDetail(entry) {
+  $('detail-title').textContent = titleOf(entry);
+  $('detail-meta').textContent = [dateLabel(entry.date),entry.place].filter(Boolean).join(' · ');
+  const image = media(entry,detail.demo);
+  $('detail-media').replaceChildren(...(image ? [image] : []));
+  $('detail-words').textContent = entry.text;
+  $('detail-tags').replaceChildren(...tagsOf(entry).map(tag => node('span','',tag)));
+  $('detail-actions').hidden = Boolean(detail.demo);
+  $('again').hidden = !detail.random;
+  status('detail-status');
+}
+function wander(demo) {
+  const pool = demo ? samples : records;
+  if (!pool.length) return;
+  const round = rounds[demo ? 'samples' : 'album'];
+  const {seen} = round;
+  const remaining = pool.filter(entry => !seen.has(entry.id));
+  if (!remaining.length) {
+    status(modalStack.length ? 'detail-status' : 'status','这一轮已经翻完。再点一次开始新一轮。');
+    seen.clear();
+    round.nextFirst = round.last;
+    return;
+  }
+  // Avoid an immediate repeat across rounds while keeping all records eligible later.
+  const eligible = remaining.filter(entry => entry.id !== round.nextFirst);
+  const choices = eligible.length ? eligible : remaining;
+  round.nextFirst = undefined;
+  const entry = choices[Math.floor(Math.random()*choices.length)];
+  seen.add(entry.id);
+  round.last = entry.id;
+  status('status');
+  if (modalStack.at(-1) === $('detail')) {
+    detail.id = entry.id;
+    fillDetail(entry);
+    $('detail').scrollTop = 0;
+  } else showDetail(entry,{demo,random:true});
+}
+$('again').onclick = () => wander(detail.demo);
+function currentEntry() {
+  return records.find(entry => entry.id === detail?.id);
+}
+$('edit').onclick = () => {
+  const entry = currentEntry();
+  if (entry) startEdit(entry);
+};
+function photoPreview() {
+  $('photo-preview').hidden = !draftPhoto;
+  if (draftPhoto) $('photo-preview').src = draftPhoto;
+  else $('photo-preview').removeAttribute('src');
+  $('remove-photo').hidden = !draftPhoto;
+}
+function startEdit(entry) {
+  if (!db) return;
+  editing = entry;
+  draftPhoto = entry?.photo || '';
+  $('entry-form').reset();
+  $('editor-title').textContent = entry ? '编辑记录' : '新建记录';
+  $('date').value = entry?.date || (page === 'album' && month !== today().slice(0,7) ? month+'-01' : today());
+  $('title').value = entry?.title || '';
+  $('place').value = entry?.place || '';
+  $('words').value = entry?.text || '';
+  $('tags').value = entry ? tagsOf(entry).join(', ') : '';
+  status('form-error');
+  photoPreview();
+  showModal('editor');
+}
+$('photo').onchange = () => {
+  const file = $('photo').files[0];
+  $('photo').value = '';
+  if (!file) return;
+  perform('form-error',async () => {
+    status('form-error','正在处理照片…');
+    draftPhoto = await compress(file);
+    return () => {
+      photoPreview();
+      status('form-error','照片已压缩，保存后写入本机。');
+    };
+  });
+};
+$('remove-photo').onclick = () => {
+  draftPhoto = '';
+  photoPreview();
+  status('form-error','已移除待保存的照片。');
+};
+const sameFields = (a,b) => a.date === b.date && a.place === b.place && a.text === b.text &&
+  a.photo === b.photo && (a.title || '') === (b.title || '') &&
+  JSON.stringify(tagsOf(a)) === JSON.stringify(tagsOf(b));
+
+$('entry-form').onsubmit = event => {
+  event.preventDefault();
+  perform('form-error',async () => {
+    const date = $('date').value;
+    const title = $('title').value.trim();
+    const place = $('place').value.trim();
+    const text = $('words').value;
+    const tags = [...new Set($('tags').value.split(/[,，、]/).map(tag => tag.trim()).filter(Boolean))];
+    if (!validDate(date) || (!text.trim() && !draftPhoto)) throw Error('请填写有效日期，再填写正文或添加照片。');
+    if (tags.length > TAG_LIMIT || tags.some(tag => tag.length > TAG_LENGTH)) throw Error('最多添加 12 个标签，每个不超过 24 字。');
+    const entry = {...editing,id:editing?.id || newId(),date,title,place,text,tags,photo:draftPhoto};
+    await refresh(({entries,groups}) => {
+      const previous = entries.find(item => item.id === entry.id);
+      if (editing && (!previous || !sameFields(previous,editing))) throw Error('这条记录已变更，请重新打开后编辑。');
+      return {entries:[...entries.filter(item => item.id !== entry.id),entry],groups};
+    });
+    return () => {
+      closeModal();
+      if (page === 'album') month = entry.date.slice(0,7);
+      if (!editing) navigate('album');
+      else render();
+      if (modalStack.at(-1) === $('detail')) fillDetail(entry);
+      else showDetail(entry);
+    };
+  });
+};
+function showCollectionForm(group) {
+  namingId = group?.id;
+  $('collection-title').textContent = group ? '重命名合集' : '新建合集';
+  $('collection-name').value = group?.name || '';
+  status('collection-status');
+  showModal('collection-form');
+}
+$('name-form').onsubmit = event => {
+  event.preventDefault();
+  perform('collection-status',async () => {
+    const name = $('collection-name').value.trim();
+    if (!name) throw Error('请输入合集名称。');
+    const id = namingId || newId();
+    await refresh(({entries,groups}) => {
+      if (namingId && !groups.some(group => group.id === id)) throw Error('这个合集已删除。');
+      const next = namingId ? groups.map(group => group.id === id ? {...group,name} : group) : [...groups,{id,name,members:[]}];
+      return {entries,groups:next};
+    });
+    return () => {
+      closeModal();
+      navigate('collections',id);
+    };
+  });
+};
+function showPicker(context) {
+  pickerContext = context;
+  const group = collections.find(item => item.id === context.groupId);
+  const options = group ? sorted(records) : collections;
+  $('picker-title').textContent = group ? '管理收录' : '选择合集';
+  $('options').replaceChildren();
+  for (const item of options) {
+    const label = node('label','check');
+    const check = node('input');
+    check.type = 'checkbox';
+    check.value = item.id;
+    check.checked = group ? group.members.includes(item.id) : item.members.includes(context.entryId);
+    label.append(check,node('span','',group ? titleOf(item)+' · '+item.date : item.name));
+    $('options').append(label);
+  }
+  if (!options.length) $('options').append(empty(group ? '请先新建一条记录。' : '请先在合集页新建一个合集。'));
+  $('save-picker').hidden = !options.length;
+  status('picker-status');
+  showModal('picker');
+}
+$('membership').onclick = () => showPicker({entryId:detail.id});
+$('picker-form').onsubmit = event => {
+  event.preventDefault();
+  perform('picker-status',async () => {
+    const desired = new Map([...$('options').querySelectorAll('input')].map(input => [input.value,input.checked]));
+    const {entryId,groupId} = pickerContext;
+    await refresh(({entries,groups}) => {
+      if (entryId && !entries.some(item => item.id === entryId)) throw Error('这条记录已删除。');
+      if (groupId && !groups.some(item => item.id === groupId)) throw Error('这个合集已删除。');
+      const liveIds = new Set(entries.map(item => item.id));
+      const next = groups.map(group => {
+        if (group.id !== groupId && !desired.has(group.id)) return group;
+        const members = new Set(group.members);
+        if (groupId) {
+          if (group.id !== groupId) return group;
+          for (const [id,checked] of desired) {
+            if (checked && liveIds.has(id)) members.add(id);
+            else members.delete(id);
+          }
+        } else if (desired.get(group.id)) members.add(entryId);
+        else members.delete(entryId);
+        return {...group,members:[...members]};
+      });
+      return {entries,groups:next};
+    });
+    return () => {
+      closeModal();
+      render();
+      status(entryId ? 'detail-status' : 'status','已保存收录。');
+    };
+  });
+};
+function askDelete({entry,group}) {
+  $('confirm-title').textContent = entry ? '删除这条记录？' : '删除这个合集？';
+  $('confirm-copy').textContent = entry
+    ? '将删除浮日中的记录和照片副本，相册原图会保留。'
+    : '合集中的记录仍会保留在月册和其他合集。';
+  status('confirm-status');
+  confirmAction = async () => {
+    await refresh(({entries,groups}) => {
+      if (group) return {entries,groups:groups.filter(item => item.id !== group.id)};
+      return {
+        entries:entries.filter(item => item.id !== entry.id),
+        groups:groups.map(item => item.members.includes(entry.id)
+          ? {...item,members:item.members.filter(id => id !== entry.id)}
+          : item)
+      };
+    });
+    return () => {
+      closeModal();
+      if (entry) {
+        closeModal();
+        render();
+      } else navigate('collections');
+      status('status',entry ? '已删除应用内记录。' : '已删除合集。');
+    };
+  };
+  showModal('confirm');
+}
+$('delete-entry').onclick = () => {
+  const entry = currentEntry();
+  if (entry) askDelete({entry});
+};
+$('confirm-delete').onclick = () => perform('confirm-status',confirmAction);
+
+const validId = value => typeof value === 'string' && /^[a-f0-9]{32}$/.test(value);
+const bounded = (value,max) => typeof value === 'string' && value.length <= max;
+async function readBackup(file) {
+  if (file.size > STORAGE_LIMIT + 1024) throw Error('备份文件超过容量上限。');
+  let data;
+  try { data = JSON.parse(await file.text()); }
+  catch { throw Error('无法读取 JSON 备份。'); }
+  if (data?.format !== 'Daydrift' || data.version !== 1 || !Array.isArray(data.entries) || data.entries.length > RECORD_LIMIT) {
+    throw Error('文件不是受支持的浮日备份。');
+  }
+  const ids = new Set();
+  const entries = [];
+  for (const item of data.entries) {
+    if (!item || !validId(item.id) || ids.has(item.id) ||
+        (item.sourceId !== undefined && (!validId(item.sourceId) || item.sourceId === item.id)) ||
+        !validDate(item.date) || !bounded(item.place,100) || !bounded(item.text,4000) || !bounded(item.photo,PHOTO_LIMIT) ||
+        (item.title !== undefined && !bounded(item.title,100)) ||
+        (!item.text.trim() && !item.photo)) {
+      throw Error('备份包含无效或重复的记录。');
+    }
+    const tags = item.tags === undefined ? [] : item.tags;
+    if (!Array.isArray(tags) || tags.length > TAG_LIMIT || tags.some(tag => !bounded(tag,TAG_LENGTH) || !tag.trim() || /[,，、]/.test(tag))) {
+      throw Error('备份包含无效标签。');
+    }
+    if (item.photo) {
+      if (!/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(item.photo)) throw Error('备份中的照片格式无效。');
+      const image = await loadImage(item.photo).catch(() => { throw Error('备份中有照片无法解码。'); });
+      if (Math.max(image.naturalWidth,image.naturalHeight) > 1600) throw Error('备份中的照片尺寸超限。');
+    }
+    ids.add(item.id);
+    const entry = {id:item.id,date:item.date,place:item.place,text:item.text,photo:item.photo,title:item.title || '',tags:[...new Set(tags)]};
+    if (item.sourceId) entry.sourceId = item.sourceId;
+    entries.push(entry);
+  }
+  const source = data.collections === undefined ? [] : data.collections;
+  if (!Array.isArray(source) || source.length > COLLECTION_LIMIT) throw Error('备份中的合集数量无效。');
+  const groupIds = new Set();
+  const groups = source.map(item => {
+    if (!item || !validId(item.id) || groupIds.has(item.id) || !bounded(item.name,80) || !item.name.trim() ||
+        !Array.isArray(item.members) || item.members.length > RECORD_LIMIT || item.members.some(id => !ids.has(id))) {
+      throw Error('备份中存在无效合集或收录关系。');
+    }
+    groupIds.add(item.id);
+    return {id:item.id,name:item.name,members:[...new Set(item.members)]};
+  });
+  return {entries,groups};
+}
+function mergeBackup({entries,groups},incoming) {
+  const byId = new Map(entries.map(item => [item.id,item]));
+  const lineage = new Map();
+  const remember = entry => {
+    const key = entry.sourceId || entry.id;
+    if (!lineage.has(key)) lineage.set(key,[]);
+    lineage.get(key).push(entry);
+  };
+  entries.forEach(remember);
+  const mapped = new Map();
+  // Reserve incoming IDs so a newly generated conflict ID cannot shadow a later record.
+  const reserved = new Set([...byId.keys(),...incoming.entries.map(entry => entry.id)]);
+  let added = 0, conflicts = 0;
+  for (const entry of incoming.entries) {
+    const key = entry.sourceId || entry.id;
+    const match = lineage.get(key)?.find(item => sameFields(item,entry));
+    if (match) {
+      mapped.set(entry.id,match.id);
+      continue;
+    }
+    let next = entry;
+    if (byId.has(entry.id)) {
+      let id;
+      do { id = newId(); } while (reserved.has(id));
+      reserved.add(id);
+      next = {...entry,id,sourceId:key};
+      conflicts++;
+    }
+    byId.set(next.id,next);
+    remember(next);
+    mapped.set(entry.id,next.id);
+    added++;
+  }
+  const byGroupId = new Map(groups.map(group => [group.id,group]));
+  for (const group of incoming.groups) {
+    const prior = byGroupId.get(group.id);
+    const members = [...new Set([...(prior?.members || []),...group.members.map(id => mapped.get(id))])];
+    byGroupId.set(group.id,{...(prior || group),members});
+  }
+  return {entries:[...byId.values()],groups:[...byGroupId.values()],added,conflicts};
+}
+function updateBackupControls() {
+  $('export').disabled = nativeBackupPending;
+  $('restore').disabled = nativeBackupPending;
+}
+window.onDaydriftBackupResult = result => {
+  if (!nativeBackupPending) return;
+  nativeBackupPending = false;
+  if (!busy) updateBackupControls();
+  const messages = {
+    success:'备份已保存。',
+    cancelled:'已取消保存。',
+    invalid:'备份格式无效或超过容量上限。',
+    error:'保存失败，请重试。'
+  };
+  status('backup-status',messages[result] || messages.error,result !== 'success' && result !== 'cancelled');
+};
+$('export').onclick = () => perform('backup-status',async () => {
+  const snapshot = await storage();
+  const json = JSON.stringify(envelope(snapshot));
+  if (typeof window.DaydriftAndroid?.saveBackup === 'function') {
+    nativeBackupPending = true;
+    status('backup-status','请在系统界面选择保存位置。');
+    try {
+      const accepted = window.DaydriftAndroid.saveBackup(json);
+      if (accepted === false) throw Error('系统未能打开备份保存界面。');
+    } catch (error) {
+      nativeBackupPending = false;
+      throw error;
+    }
+    return updateBackupControls;
+  }
+  const url = URL.createObjectURL(new Blob([json],{type:'application/json'}));
+  const link = node('a');
+  link.href = url;
+  link.download = 'Daydrift-'+today()+'.json';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url),30000);
+  return () => status('backup-status','已交给浏览器下载，请在下载位置确认文件。');
+});
+$('restore').onchange = () => {
+  const file = $('restore').files[0];
+  $('restore').value = '';
+  if (!file) return;
+  perform('backup-status',async () => {
+    status('backup-status','正在检查备份…');
+    const incoming = await readBackup(file);
+    const result = await refresh(before => mergeBackup(before,incoming));
+    return () => {
+      if (result.added) month = sorted(incoming.entries)[0].date.slice(0,7);
+      render();
+      status('backup-status','已添加 '+result.added+' 条，跳过 '+(incoming.entries.length-result.added)+
+        ' 条重复记录，另存 '+result.conflicts+' 条冲突记录。已合并 '+incoming.groups.length+' 个合集。');
+    };
+  });
+};
+render();
+(async () => {
+  try {
+    db = await openDatabase();
+    await refresh();
+    if (records.length && !records.some(entry => entry.date.startsWith(month+'-'))) {
+      month = sorted(records)[0].date.slice(0,7);
+    }
+    render();
+  } catch (error) {
+    db = undefined;
+    render();
+    status('status',error.message,true);
+  }
+})();
+</script>
+</body>
+</html>

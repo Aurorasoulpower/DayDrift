@@ -1,0 +1,6 @@
+<resources>
+    <style name="LaunchTheme" parent="@style/AppTheme">
+        <item name="android:windowSplashScreenBackground">@color/paper</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/daydrift_mark</item>
+    </style>
+</resources>
