@@ -1,0 +1,18 @@
+# Local user data and keys never belong in Git.
+.work.log
+_local/
+.env
+.env.*
+*.jks
+*.keystore
+*.p12
+*.pem
+local.properties
+.gradle/
+**/build/
+node_modules/
+dist/
+.DS_Store
+.idea/
+screenshots-private/
+*daydrift-backup*.json
